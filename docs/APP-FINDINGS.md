@@ -76,3 +76,16 @@ learns about them is reported here. Its code is in
 | 9 | Release | **A release job that builds git-ignored assets once and hands them to the installer builds by an explicit list will drift.** BibleLM 2.2.0 shipped without two art folders added after the list was written; the build passed. | If the family gets a release template, upload the whole parent folder, set `if-no-files-found: error`, and keep a test that checks every git-ignored folder under `public/` is covered by the upload. | `.github/workflows/release.yml` and `scripts/release.test.mjs`. |
 | 10 | Testing | **jsdom has no `IntersectionObserver`.** A scroll spy crashes a page in the app's smoke test. The package's setup stubs `ResizeObserver` but nothing stubs this one. | Stub it in the test setup that the templates ship, or note it beside the `ResizeObserver` stub. | The scroll spy skips itself when it is missing. |
 | 11 | Component | **A scheme change logs `AbortError: Transition was skipped`.** BibleLM's schemes set the theme and the mode together, and `ThemeProvider` started a view transition for each; the second aborted the first, whose promises were never caught. Seen during the November polish (BibleLM `docs/evals/polish-2026-11-01.md`). | Batch changes made in the same tick into one transition, and catch the transition's promises: the crossfade is cosmetic. | Nothing; the error is harmless but noisy. |
+
+## Stipple (2026-11-17, pinned at `83dfc21`)
+
+A game collection (`games/stipple`) that borrows the design language for its
+shell and HUD; the games draw into one WebGL2 canvas. The files named below
+are there.
+
+| # | Kind | Finding | Fix in nexis-design | Stipple meanwhile |
+|---|---|---|---|---|
+| 1 | Component | **`Meter` only reads higher as worse.** `meterTone` turns the fill `warning` past `warnAt` and `destructive` past `dangerAt`, which suits CPU or disk. Fuel, health and time left read the other way: full is good, empty is bad. A full health bar showed red. | Add `lowerIsWorse` (as `Stat` has), flipping the comparisons, with a logic test and a cheat sheet line. | `src/Hud.tsx` forces the tone through the thresholds (`0` or `2`), with a comment pointing here. Remove it when the pin moves. |
+| 2 | Recipe | **No recipe for a canvas app** (a game, a 3D viewer, a map). AGENTS.md §1 covers creative tools with a canvas "as the document", but not a full-bleed view with a HUD over it: which pieces to use for the HUD, how overlays sit on the canvas, how keys reach the canvas without fighting the palette. | A short recipe: `minimal` shell, the canvas `absolute inset-0` in a `relative` main, HUD cards as `bg-card/85` `Panel`-like boxes with `pointer-events-none`, `Meter` for gauges, `ResultArrival` for a banner, loading as `Progress` in a card, keys on `window` ignored while the palette is open or an input has focus. | `src/App.tsx`, `src/Hud.tsx`, `src/engine/stage.ts`. |
+| 3 | Rule gap | **The type scale tops out at `text-2xl`.** A speedometer readout wanted a larger number (the tripwire stopped `text-4xl`). | Either add a display numeral size for readouts, or say in R1 that `text-2xl` is the ceiling by design. | Uses `text-2xl`. |
+

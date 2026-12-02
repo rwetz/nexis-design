@@ -45,6 +45,21 @@ compile.
 | 25 | Fixed | Cheat sheet shows `type="multiple"` and a numeric `meta` |
 | 26 | Fixed | "Catalogue with varied item types" recipe in AGENTS.md §1 |
 
+## Stipple at `games/stipple` (2026-11-17, `minimal` template, `--with store`)
+
+A WebGL2 game collection that uses the design language but is not a family
+app (named `stipple`, not `nexis-stipple`). Scaffolded from Git Bash with the
+git pin; `pnpm install` and `pnpm verify` were clean apart from the warnings
+below. `pnpm tauri dev` was not run (no local Rust builds).
+
+| # | Kind | Issue | Fix in nexis-design |
+|---|---|---|---|
+| 27 | Template | The generated `AGENTS.md` and README call every app "a Nexis-family desktop app" and link the family. An app that only borrows the design language has to rewrite both. | A `--family=false` flag (or infer it from a name without `nexis-`) that drops the family line and link. |
+| 28 | Check | `pnpm verify` on a fresh scaffold warns `command-dynamic` on the template's own `src/backend.ts` (`call<T>(command, ...)`). Every new app starts with a warning it did not cause. | Mark the generic wrapper `nexis-ok: command-dynamic` in the template, or teach the check to skip the `call` definition itself. |
+| 29 | Check | `states-missing` (R7.3) warns on an app whose one view is a canvas, not a data view. Stipple has a loading overlay with progress and an error `Alert` with Retry per game, but no `Skeleton` or `Empty`, because it has no list. | Count `Progress` + `Alert` as covering the states when the app has no `DataTable`, `VirtualList` or `useLoad`, or let `nexis-ok: states-missing` sit in `App.tsx` once. |
+| 30 | Template | **No settings screen.** Every template but `settings` and `settings-deep` ships without one, so a new app starts with nowhere to put preferences (Stipple's theme toggle lives only in the palette, and its look, view and seed have no home outside the toolbar). Most apps need one regardless of shape. | Every template ships a settings view (a `Sheet`, or a page using `SettingsLayout`, opened with <kbd>Ctrl</kbd>+<kbd>,</kbd> and from the palette) with Appearance (theme, mode, contrast, interface scale) prefilled and wired to the `store` plugin, ready for app sections. |
+| 31 | Template | **No welcome screen.** A new app opens straight into its main view with nothing for a first run: no name, no short "what this is", no first action, no keys. Stipple drops a first-time player straight into a game. Most apps need one regardless of shape. | Every template ships a first-run welcome (app mark, one-line tagline, the one or two first actions, the palette shortcut) shown once and remembered in the store, reopenable from the palette. A recipe line in AGENTS.md §1 and the `nexis-scaffold` skill. |
+
 ## nexis-wishlist, now Vitrine at `apps/vitrine` (2026-11-05, `explorer` template)
 
 | # | Severity | Issue | Fix in nexis-design | App workaround |
