@@ -52,25 +52,23 @@ export function OverviewPage() {
   const themes = listBuiltinThemes();
 
   return (
-    <Page title="" className="pt-10">
-      <section className="flex flex-wrap items-center gap-6">
-        <img src="./brand/nexis-logo.svg" alt="Nexis" className="size-16" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">Nexis Design</h1>
-          <p className="max-w-[70ch] text-sm text-muted-foreground">
-            The design system for the Nexis family of Tauri desktop apps: OKLCH tokens, {themes.length} themes, a runtime theme engine,
-            the components, the motion vocabulary, borderless window chrome and the cursor set: the same layer Nexis itself is built on.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="brand" onClick={() => (location.hash = "/controls")}>
-            Components <Icon name="arrow-right" />
-          </Button>
-          <Button variant="secondary" onClick={() => (location.hash = "/app/dashboard")}>
-            Templates
-          </Button>
-        </div>
-      </section>
+    <Page
+      title="Nexis Design"
+      lede={
+        <>
+          The design system for the Nexis family of Tauri desktop apps: OKLCH tokens, {themes.length} themes, a runtime theme engine,
+          the components, the motion vocabulary, borderless window chrome and the cursor set: the same layer Nexis itself is built on.
+        </>
+      }
+    >
+      <div className="-mt-6 flex flex-wrap gap-2">
+        <Button variant="brand" onClick={() => (location.hash = "/controls")}>
+          Components <Icon name="arrow-right" />
+        </Button>
+        <Button variant="secondary" onClick={() => (location.hash = "/app/dashboard")}>
+          Templates
+        </Button>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Stat label="Themes" value={themes.length} caption="light + dark" />
