@@ -81,6 +81,8 @@ export * from "./components/ui/glass-surfaces";
 export * from "./components/ui/glass-navigation";
 export * from "./components/ui/glass-media";
 export * from "./components/ui/glass-textures";
+export * from "./components/ui/glass-inputs";
+export * from "./components/ui/glass-disclosure";
 export * from "./components/ui/popover";
 export * from "./components/ui/progress";
 export * from "./components/ui/property-list";
