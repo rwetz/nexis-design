@@ -21,6 +21,7 @@ import {
   ActiveFilters, CardBadge, EMPTY_FILTERS, RangeInput, type Facet, FilterPanel, type FilterState, PriceTag, ProductCard, Shelf,
   SettingRow, SettingsGroup, SettingsPage, SettingsTree, settingsTreeNodes, type SettingsChapter, ThumbnailCard, ThumbnailGrid,
   CardTilt, CollectionCard, DonutChart, NexisMark, ProportionBar, SkeletonCard, SkeletonGroup, SkeletonRow, SkeletonText,
+  LiquidGlass, GlassToolbar, GlassToolbarButton, GlassButton, GlassContextMenu, GlassContextMenuTrigger, GlassContextMenuContent, GlassContextMenuItem, GlassTintControl, InterfaceSizeControl,
   CoverArt, HeroFact, MediaList, keyActions, type KeyBindings, KeybindTable, keyRemap, LaunchButton, MediaHero, PauseMenu,
 } from "../src";
 
@@ -75,6 +76,14 @@ export function Cheatsheet() {
         </Button>
       </Toolbar>
       <StatusBar left={<StatusItem icon="git-branch">main</StatusItem>} right={<StatusItem live>{n} rows</StatusItem>} />
+
+      {/* Glass and the two settings every app has */}
+      <SettingRow label="Interface size" align="stretch"><InterfaceSizeControl /></SettingRow>
+      <SettingRow label="Glass" align="stretch"><GlassTintControl /></SettingRow>
+      <GlassToolbar aria-label="Edit"><GlassToolbarButton icon="brush" aria-label="Brush" active /></GlassToolbar>
+      <GlassButton variant="primary" icon="play" aria-label="Play" />
+      <GlassContextMenu><GlassContextMenuTrigger>Cover</GlassContextMenuTrigger><GlassContextMenuContent><GlassContextMenuItem icon="copy">Copy</GlassContextMenuItem></GlassContextMenuContent></GlassContextMenu>
+      <LiquidGlass variant="regular" className="rounded-3xl p-4">Caption over art</LiquidGlass>
 
       {/* Controls */}
       <Button variant="brand" size="sm" onClick={() => toast.success("Saved", { description: "2 changes" })}>Run</Button>

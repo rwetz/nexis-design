@@ -3,16 +3,180 @@
 Every change that an app would notice gets an entry here, newest first. The
 **Apps must** line is the checklist for bringing an existing app up to it
 (AGENTS.md §6, "A fix lands everywhere"). Future apps get every entry for
-free: `new-app.sh` pins the commit it runs from.
+free: `new-app.sh` depends on the release range of the checkout it runs from.
 
-`pnpm consumers` lists every app, its pin, how far behind it is, and which
-package components it still shadows with its own copy.
+**Versions.** New entries go at the top under `## Unreleased` (a note in
+brackets is fine). `pnpm release patch|minor` folds them into one
+`## X.Y.Z · date` section, tags `vX.Y.Z` and publishes a GitHub release.
+Apps depend on a range, `github:rwetz/nexis-design#semver:^0.3.0`: a patch
+(asks nothing of apps) reaches them on `pnpm install`; a minor (has an
+**Apps must**) reaches them through `pnpm family-sync`, which opens one PR
+per app with the entries it missed and their **Apps must** lines as a
+checklist.
+
+`pnpm consumers` lists every app, its pin or range, how far behind it is,
+and which package components it still shadows with its own copy.
 
 Every **Apps must** starts the same way: bump the pin, `pnpm install`, then
 delete `node_modules/.vite` (or run `pnpm dev --force` once) so Vite does not
 keep serving the old package (PITFALLS §17).
 
-## Unreleased (launcher)
+## Unreleased (glass components)
+
+### Glass, rebuilt as components
+
+`<Glass>` and its presets are replaced by a liquid glass material
+(`LiquidGlass`, `useLiquidGlass`) and about forty components made of it,
+for surfaces that float over imagery: a game, art, a hero, a canvas. The
+backdrop bends at the rim through a ported model of a curved bezel
+(Glisse's optics, MIT), splits a little by colour and catches a painted rim
+light, all in the theme's colours. docs/GLASS.md, gallery page **Glass**.
+
+- **Components:** `GlassButton`, `GlassSegmented`, `GlassTabBar`,
+  `GlassSwitch`, `GlassSlider`, `GlassField`, `GlassToolbar` (+ `Button`,
+  `Separator`), `GlassCheckbox`, `GlassRadioGroup`, `GlassChip`,
+  `GlassStepper`, `GlassKnob`, `GlassContextMenu` (with quick actions),
+  `GlassDropdownMenu`, `GlassPopover`, `GlassTooltipContent`, `GlassDialog`,
+  `GlassSheetContent`, `GlassActionSheet`, `GlassNotification`, `GlassHud`,
+  `GlassProgress`, `GlassSpinner`, `GlassSidebar`, `GlassSpotlight`,
+  `GlassBreadcrumb`, `GlassPageControl`, `GlassAccordion`, `GlassDock`,
+  `GlassNowPlaying`, `GlassCard`, `GlassBadge`.
+- **Textured glass:** `ReededGlass`, `GlassBlock`, `FrostedGlass`
+  (`TexturedGlass`, `useTexturedGlass`), bending across the whole pane,
+  tuned against photographs of each.
+- **Rules:** R6.9 rewritten (glass goes over imagery, nowhere else, with a
+  table of which component for which place), R6.11 (text on glass), R6.12
+  (one layer of glass), R6.13 (one showpiece a screen), R6.14 (it must read
+  without the bend; nothing near glass blends, tripwired).
+- **Kept:** window glass (`glassChrome`, `GlassBackdrop`, `data-app-shell`,
+  `--glass`) and the Glass setting (`GlassTintControl`, `glassTint`). The
+  setting now pulls the glass components toward opaque too.
+- **Gone:** `Glass`, `GlassProps`, `GLASS_PRESETS`, `GLASS_PRESET_NAMES`,
+  `GLASS_GUIDE`, `resolveGlass`, `glassVars`, `glassToneColor`,
+  `glassToneForeground`, `glassRefractionSupported`, the `GlassTone`,
+  `GlassMaterial`, `GlassBlockPattern`, `GlassFilm` and `GlassRimStyle`
+  types, and the `.glass-surface` classes. `GlassTexture` is now the
+  texture of `TexturedGlass` (`reeded`, `block`, `frosted`).
+
+**Apps must** replace each `<Glass>` with the component for its job (RULES
+R6.9): a toolbar over art becomes `GlassToolbar`, a play button
+`GlassButton`, a pane with text `<LiquidGlass variant="regular">`, a
+decorative pane `ReededGlass`, `GlassBlock` or `FrostedGlass`. A `<Glass>`
+over plain chrome (a list, a form, settings) becomes the ordinary component,
+or goes. Drop any `.glass-surface` class. Window glass and the Glass setting
+need nothing.
+
+## 0.5.0 · 2026-11-28
+
+### Changes
+
+### Interface size is continuous
+
+Auto used to jump between four steps (100, 112, 125, 150%) at window widths
+of 1600, 2200 and 3000 px, which suited two screens and few others. It now
+fits the window's width *and* height continuously: 100% at 1440×900, the
+tighter of the two ratios raised to 0.6, between 90% and 200%, in 2.5%
+steps (RULES R2.2). The setting is one slider instead of five segments,
+and in Auto it sets a multiplier on Auto (`interfaceAdjust`) so the user's
+"a bit bigger" follows them from a laptop to a 4K monitor.
+
+- **`InterfaceSizeControl`**: Auto / Fixed, a 75 to 250% slider that always
+  reads the scale on screen, a tick at Auto's own pick, a reset. The
+  settings template uses it.
+- **`useTheme()`** gains `interfaceAutoScale`, `interfaceAdjust` and
+  `setInterfaceAdjust`. `InterfaceScale` is any number now; `INTERFACE_SCALES`
+  are quick picks, not the only values. New helpers: `resolveInterfaceScale`,
+  `clampInterfaceScale`, `clampInterfaceAdjust`, `stepInterfaceAdjust`,
+  `parseInterfaceAdjust`, `INTERFACE_SCALE_RANGE`, `INTERFACE_ADJUST_RANGE`,
+  `INTERFACE_STEP`, `AUTO_RANGE`, `REFERENCE_WINDOW`.
+- `autoInterfaceScale(width, height?, previous?)` takes the height second
+  (it was `(width, previous?)`). `HYSTERESIS` is gone.
+- `Ctrl+=` / `Ctrl+-` move 5% (the adjustment in Auto, the size in Fixed);
+  `Ctrl+0` resets both.
+- `Slider` takes `thumbLabel` and `valueText`, so its thumb has a name.
+- Stored fixed sizes (1.125, 1.25, 1.5) still read as they were.
+
+**Apps must** replace a hand-built Interface size row (a `Segmented` over
+`INTERFACE_SCALES`) with `<InterfaceSizeControl />` in a `SettingRow` with
+`align="stretch"`; an app with no Interface size row adds one under
+Appearance. A call to `autoInterfaceScale(w, prev)` passes the height:
+`autoInterfaceScale(w, h, prev)`. Anything that picked a font size from the
+window's size leaves type to the scale (RULES R2.5).
+
+### Liquid glass
+
+A glass material for surfaces that float over content: `<Glass>`, twelve
+presets from almost nothing to fully tinted, any theme token or the
+theme's six hues as the tint, and every effect as a prop (docs/GLASS.md,
+RULES R6.9, gallery page **Glass**).
+
+- **`Glass`** (`preset`, `tint`, `tone`, `blur`, `saturate`, `edge`,
+  `edgeWidth`, `fringe`, `sheen`, `iris`, `film`, `rim`, `rimStyle`,
+  `refraction`, `dispersion`, `texture`, `blockSize`, `ditherLevels`,
+  `specular`, `animate`, `legible`, `shadow`, `as`). Eighteen presets:
+  `clear`, `regular`, `frosted`, `fog`, `tinted`, `solid`, `iridescent`,
+  `oil`, `bubble`, `prism`, `reeded`, `ripple`, `frost`, `hammered`,
+  `seeded`, `cathedral`, `block` (architectural glass block: stepped
+  frames, wavy faces with lit folds, mortar; `blockPattern` cloud, wave,
+  clear or diamond; `grout`) and `dither`
+  (an ordered Bayer dither of what's behind).
+- At 0% tint glass is clear: the pane's wash of light and its saturation
+  and brightness lift scale with the tint, and the pointer highlight shows
+  only on hover.
+- `GLASS_GUIDE`: the good range of every knob, with a line on the rest.
+- Edge blur, a hue-shifting fringe on whatever is behind the edge, thin-film
+  colour in the rainbow, the theme's hues or the tint's own, a lit, film or
+  theme rim, a pointer highlight. Refraction and dispersion (the edge bends
+  what's behind and splits it into a rainbow) and the bent textures are
+  Chromium only, so WebView2 on Windows; WebKit keeps every other effect.
+- **Glass setting**: `useTheme().glassTint` / `setGlassTint` (0 clear as
+  designed, 1 fully tinted, `<storageKey>:glass-tint`) and
+  `<GlassTintControl />`, in the settings template beside Interface size.
+  Reduced transparency, high contrast and Linux take glass to opaque.
+- **Window glass:** `useTheme().glassChrome` / `setGlassChrome` (`off`,
+  `clear`, `regular`, `frosted`, `tinted`; `<storageKey>:glass-chrome`;
+  `defaultGlassChrome` on `ThemeProvider`). The shell becomes a translucent
+  sheet over `<GlassBackdrop>` (`mesh`, `bloom`, `image`), its chrome joins
+  the sheet, and overlays become blurred glass. `GlassTintControl` shows it
+  as a switch above the tint. Every template's root carries
+  `data-app-shell` and a `<GlassBackdrop />`; `SidebarNav` has
+  `data-slot="sidebar-nav"`.
+- `new-app.sh --glass clear|regular|frosted|tinted` scaffolds with window
+  glass on. RULES R6.10 and the scaffold skill say which apps want it.
+- `.glass-surface` (+ `.glass-clear`, `.glass-regular`, `.glass-frosted`,
+  `.glass-tinted`, `.glass-solid`) for one-element glass where `<Glass>`'s
+  layers can't go, e.g. on a Radix popover's content.
+- `src/styles/glass.css` is imported by `globals.css` (and exported as
+  `@nexis/design/styles/glass.css`).
+
+**Apps must** add the **Glass** row (`<GlassTintControl />`) under
+Appearance, next to Interface size, and mark the shell's root element
+`data-app-shell` with a `<GlassBackdrop />` as its first child, so window
+glass works (it draws nothing while off).
+
+## 0.4.0 · 2026-11-27
+
+### Contrast
+
+The launcher page put the brand button and `SidebarNav`'s section labels
+in front of the axe check, and both failed WCAG AA.
+
+- **Text on the brand accent is near-black** (`--brand-foreground`, both
+  modes): white on the default coral was 2.6:1, dark text is 7.5:1. Every
+  `variant="brand"` button changes look. `brandOf()` (now exported) names
+  white outright when a theme's accent wants it, so the new default never
+  leaks onto a theme.
+- **`--muted-foreground` is a step darker in light mode** (`oklch(0.53 …)`,
+  was `0.56`): it sat at 4.25–4.4:1 on the muted panels. 4.8:1 now. This
+  cleared 244 of the a11y baseline's findings.
+- **No more faded muted text:** `SidebarNav` section labels and
+  `SettingsTree` meta drop `text-muted-foreground/80`.
+- The Themes page swatches take each theme's accent text from `brandOf()`.
+
+**Apps must** check any hand-rolled `text-white` on `bg-brand` (use
+`text-brand-foreground`), and any `text-muted-foreground/<n>` on small text.
+
+### Launcher
 
 From Stipple, a game launcher that started on `minimal` because no template
 fit, and grew as a tool (a game's options in the toolbar, no library, no
@@ -62,7 +226,9 @@ moves its shell onto the `launcher` template's shape (R4.10). A sidebar that
 lists the collection's items moves them to the collection's page and keeps
 places only (R4.11). A `<Spinner>` given SVG-only props drops them.
 
-## Unreleased (detail pass)
+## 0.3.0 · 2026-11-26
+
+### Detail pass
 
 - **Concentric corners (RULES R3.6).** Menu, context-menu and menubar
   items were 18px inside a 22px menu with 6px padding; they are now
@@ -102,7 +268,7 @@ user action. Move hand-rolled sideways scrollers onto `useEdgeFade`. Any
 app CSS gradient gets `in oklch`. Look at a dark theme: a custom
 `box-shadow` on a `[data-slot]` panel or menu is now overridden there.
 
-## Unreleased (neutral `primary`)
+### Neutral `primary`
 
 - **`primary` is a neutral on every theme.** Every theme but the default
   ships its accent as `primary`, and `--brand` is that same colour, so the
@@ -128,7 +294,7 @@ it neutral. Look at every screen on one non-default theme: default buttons
 and checked controls are now neutral there. Nexis takes the same change in
 its own `applyTheme`.
 
-## Unreleased · Layout, modal feedback, and identity
+### Layout, modal feedback, and identity
 
 - Shared controls align nested corners, rails, peer segment widths and
   avatar stacks. Dialogs keep their titles and actions reachable.
@@ -144,7 +310,7 @@ its own `applyTheme`.
 launcher artwork. Keep the canonical SVG mark and pick a background plus
 mark color with the user.
 
-## Unreleased
+### Changes
 
 - **Components.** `Combobox`, `DateRangePicker`, multi-select tables and
   trees, virtualized table rows, and time axes and legends for line charts.
@@ -160,7 +326,7 @@ mark color with the user.
 Existing apps can copy `scripts/release.yml` into `.github/workflows` and
 adapt the platform matrix to their supported targets.
 
-## Unreleased (`vitrine-findings`)
+### `vitrine-findings`
 
 - **From moving Vitrine onto the package** (APP-FINDINGS, Vitrine 1 to 8):
   `ProductCard media` (your own picture element) and a numeric `aspect`;

@@ -1,8 +1,13 @@
-export { applyTheme, clearTheme } from "./applyTheme";
+export { applyTheme, brandOf, clearTheme } from "./applyTheme";
 export {
   ThemeProvider,
   useTheme,
   isContrastPref,
+  clampGlassTint,
+  GLASS_CHROMES,
+  isGlassChrome,
+  type GlassChrome,
+  parseGlassTint,
   type ThemeModePref,
   type ContrastPref,
   type ThemePrefs,
@@ -20,7 +25,17 @@ export {
 export { getFolderColor } from "./folderColor";
 export {
   INTERFACE_SCALES,
+  INTERFACE_SCALE_RANGE,
+  INTERFACE_ADJUST_RANGE,
+  INTERFACE_STEP,
+  AUTO_RANGE,
+  REFERENCE_WINDOW,
   autoInterfaceScale,
+  resolveInterfaceScale,
+  clampInterfaceScale,
+  clampInterfaceAdjust,
+  stepInterfaceAdjust,
+  parseInterfaceAdjust,
   stepInterfaceScale,
   interfaceScaleLabel,
   isInterfaceSize,

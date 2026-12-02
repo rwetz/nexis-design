@@ -18,7 +18,7 @@ so copy from it rather than guessing prop names.
 
 ```bash
 # from a checkout of nexis-design
-scripts/new-app.sh nexis-<thing> <template> [dir] [--with store,dialog]
+scripts/new-app.sh nexis-<thing> <template> [dir] [--with store,dialog] [--glass regular]
 cd ../nexis-<thing> && pnpm install && pnpm tauri icon src-tauri/icons/icon.png && pnpm tauri dev
 ```
 
@@ -30,6 +30,13 @@ Decide them up front from what the app does: it needs `dialog` to open or
 save a file, `store` to remember settings, `fs` or a Rust command to read what
 it opened, `notification` for alerts, `clipboard-manager` for copy actions.
 Anything else: [docs/BACKEND.md](docs/BACKEND.md) §3.
+
+`--glass clear|regular|frosted|tinted` starts the app with window glass on:
+the shell a translucent sheet over the theme's backdrop, overlays real
+glass. Media, launchers, galleries and showcase apps may want it (ask);
+dashboards don't unless asked; editors, consoles and dense tables never.
+Which glass component goes where (only over imagery):
+[docs/GLASS.md](docs/GLASS.md), RULES R6.9 to R6.14.
 
 `new-app.sh` writes a complete Tauri v2 project: `package.json` (the package
 pinned by git rev + exactly its peers), the no-flash `index.html`, `main.tsx`
@@ -314,7 +321,12 @@ export default function App() {
 // Layout patterns (docs/RULES.md §4)
 <SettingsLayout nav={<SidebarNav …/>}><SettingsPage title="Appearance" description="…"><SettingsGroup title="Theme">
   <SettingRow label="Mode" description="…"><Segmented …/></SettingRow>   // align="stretch" for inputs and selects
+  <SettingRow label="Interface size" align="stretch"><InterfaceSizeControl /></SettingRow>   // every app (RULES R2.3)
+  <SettingRow label="Glass" align="stretch"><GlassTintControl /></SettingRow>               // every app (RULES R6.9)
 </SettingsGroup></SettingsPage></SettingsLayout>
+<GlassToolbar aria-label="Edit"><GlassToolbarButton icon="brush" aria-label="Brush" active /></GlassToolbar>   // only over art, media, a canvas (RULES R6.9)
+<GlassButton variant="primary" icon="play" aria-label="Play" />   <GlassContextMenu>…</GlassContextMenu>   <GlassDock items={…} />
+<LiquidGlass variant="regular" className="rounded-3xl p-4">…</LiquidGlass>   // a surface of your own; text wants regular (docs/GLASS.md)
 <PanelSection title="Layers" actions={<Button variant="ghost" size="icon-sm" …/>}>…</PanelSection>
 <ControlRow label="Line weight" edited={v !== def} onReset={reset} value={v}><Slider …/></ControlRow>
 <ThumbnailGrid min="9rem" maxColumns={6}><ThumbnailCard image={url} title="Stencil" meta="Print" selected /></ThumbnailGrid>
@@ -526,7 +538,9 @@ pnpm screenshots         # regenerate docs/img (all, or `pnpm screenshots app-` 
 ### A fix lands everywhere
 
 A fix or a change here is not done when it merges: it is done when every
-app has it. Existing apps pin a commit, so nothing reaches them by itself.
+app has it. Apps depend on a release range
+(`github:rwetz/nexis-design#semver:^0.3.0`): patches reach them on install,
+a minor does not reach them by itself.
 
 1. **Fix it here, never only in an app.** An app that finds a bug in a
    component logs it (SCAFFOLD-ISSUES.md or APP-FINDINGS.md) and fixes it in
@@ -538,11 +552,15 @@ app has it. Existing apps pin a commit, so nothing reaches them by itself.
    [docs/CHANGES.md](docs/CHANGES.md) with an **Apps must** line: bump the
    pin, delete this local copy, rename that token. A rule change also gets a
    tripwire where one is possible, and apps run the same tripwires.
-4. **Then carry it to every existing app.** After merging, run
-   `pnpm consumers`: it lists each app, its pin, how far behind `main` it
-   is, and the package components it still shadows with its own copy. Each
-   app gets its own branch and PR that bumps the pin and does its **Apps
-   must** lines. An unpinned app is pinned first. Nexis, the source of most
+4. **Release, then carry it to every existing app.** After merging, cut a
+   release: `pnpm release patch` when the change asks nothing of apps,
+   `pnpm release minor` when it has an **Apps must** (0.x). Then run
+   `pnpm family-sync`: for every app in `scripts/family.json` it opens a PR
+   that moves the app to the new range, with the CHANGES.md entries it
+   missed and their **Apps must** lines as a checklist; do those lines on
+   that PR. `pnpm consumers` shows each app's pin or range, how far behind
+   it is, and the package components it still shadows with its own copy.
+   A new app is added to `scripts/family.json`. An unpinned app is pinned first. Nexis, the source of most
    components, takes the same fix in its own copy until it consumes this
    package.
 5. **Nothing is silently left behind.** An app that cannot take a change yet

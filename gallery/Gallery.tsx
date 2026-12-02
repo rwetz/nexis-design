@@ -3,6 +3,7 @@
 // right, that is a gap in the package, not a gallery problem.
 import * as React from "react";
 import {
+  GlassBackdrop,
   Button,
   CommandPalette,
   fmtShortcut,
@@ -263,8 +264,9 @@ export function Gallery() {
   };
 
   return (
-    <div className="flex h-full flex-col bg-background text-foreground"
+    <div data-app-shell className="flex h-full flex-col bg-background text-foreground"
       data-gallery-routes={[...Object.keys(PAGES), ...Object.keys(APPS).map((id) => `app/${id}`)].join(" ")}>
+      <GlassBackdrop />
       <CardTilt />
       <TitleBar
         controls="preview"

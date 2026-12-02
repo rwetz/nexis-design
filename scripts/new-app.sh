@@ -2,7 +2,7 @@
 # Scaffold a new Nexis-family app (Tauri v2 + React 19 + Tailwind v4) from
 # one of the templates.
 #
-#   scripts/new-app.sh <name> [template] [dir] [--with plugin,plugin]
+#   scripts/new-app.sh <name> [template] [dir] [--with plugin,plugin] [--glass material]
 #
 #   name      package name, e.g. nexis-pulse (family apps are nexis-<thing>)
 #   template  dashboard | workbench | settings | settings-deep | explorer | console | wizard | launcher | minimal
@@ -13,9 +13,14 @@
 #             clipboard-manager process http sql global-shortcut.
 #             See docs/BACKEND.md. (updater is manual: it panics at startup
 #             without a signing key.)
+#   --glass   start the app with window glass on (docs/GLASS.md): clear,
+#             regular, frosted or tinted. The shell becomes a translucent
+#             sheet over the theme's backdrop and overlays become glass;
+#             users can still turn it off in Settings, Glass.
 #
-# The app depends on @nexis/design from git, pinned to the commit this
-# checkout is on (override with NEXIS_REV=<rev>). NEXIS_PATH=<path> depends on
+# The app depends on @nexis/design from git at the release range of this
+# checkout's version, e.g. github:rwetz/nexis-design#semver:^0.3.0 (pin a
+# commit instead with NEXIS_REV=<rev>). NEXIS_PATH=<path> depends on
 # a local checkout instead, written as a path relative to the new app and
 # installed as a copy: re-run `pnpm install` after changing the checkout (a
 # `link:` brings a second @types/react and fails typechecking).
@@ -28,24 +33,31 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 with=""
+glass="off"
 args=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --with) with="${2:-}"; shift 2 ;;
     --with=*) with="${1#--with=}"; shift ;;
+    --glass) glass="${2:-}"; shift 2 ;;
+    --glass=*) glass="${1#--glass=}"; shift ;;
     *) args+=("$1"); shift ;;
   esac
 done
 name="${args[0]:-}"
 template="${args[1]:-minimal}"
 if [[ -z "$name" ]]; then
-  sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 fi
 if [[ ! "$name" =~ ^[a-z][a-z0-9-]*$ ]]; then
   echo "error: '$name' is not a valid package name (lowercase letters, digits and -)" >&2
   exit 1
 fi
+case "$glass" in
+  off|clear|regular|frosted|tinted) ;;
+  *) echo "error: --glass takes clear, regular, frosted or tinted (not '$glass')" >&2; exit 1 ;;
+esac
 case "$template" in
   settings-deep) src="$here/templates/settings.tsx" ;;
   dashboard|workbench|settings|explorer|console|wizard|launcher|minimal) src="$here/templates/$template.tsx" ;;
@@ -88,7 +100,14 @@ if [[ -n "${NEXIS_PATH:-}" ]]; then
   fi
   nexis_abs="$(native "$(cd "$NEXIS_PATH" && pwd)")"
 fi
-rev="${NEXIS_REV:-$(git -C "$here" rev-parse HEAD 2>/dev/null || echo main)}"
+# Default: the release range of this checkout's version (#semver:^0.3.0), so
+# the app takes patch releases on install. NEXIS_REV=<rev> pins a commit.
+version="$(node -p 'require(process.argv[1]).version' "$here/package.json")"
+case "$version" in
+  0.*) range="^0.$(echo "$version" | cut -d. -f2).0" ;;
+  *) range="^$(echo "$version" | cut -d. -f1).0.0" ;;
+esac
+rev="${NEXIS_REV:-semver:$range}"
 
 # Display name: nexis-pulse -> Pulse. Identifier: app.nexis.pulse.
 short="${name#nexis-}"
@@ -259,6 +278,8 @@ HTML
 CSS
 } > "$dir/src/styles.css"
 
+glass_prop=""
+if [[ "$glass" != "off" ]]; then glass_prop=" defaultGlassChrome=\"$glass\""; fi
 { header "//"; cat <<TSX
 
 import "./styles.css";
@@ -276,7 +297,7 @@ if (USE_CUSTOM_WINDOW_CONTROLS) document.documentElement.dataset.chrome = "borde
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LazyMotion features={domAnimation} strict>
-      <ThemeProvider storageKey="$name">
+      <ThemeProvider storageKey="$name"$glass_prop>
         <TooltipProvider delayDuration={300}>
           <ErrorBoundary label="The app" className="h-full">
             <App />

@@ -1,0 +1,163 @@
+/* ══════════════════════════════════════════════════════════════════════════
+ * Window glass and the user's Glass setting (docs/GLASS.md).
+ *
+ * The glass components themselves (liquid-glass.tsx and the glass-*.tsx
+ * around it) are drawn from the --glass tokens in globals.css and bend the
+ * backdrop through lib/liquid-glass. This file is the app-level part:
+ *
+ * - `--glass-user-tint` (0 … 1, set by ThemeProvider from the Glass setting)
+ *   moves every glass surface toward opaque, the way the OS's own
+ *   "Clear / Tinted" choice does. globals.css mixes it into the tokens.
+ * - Glass chrome: the whole window as glass, over <GlassBackdrop>.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --glass-user-tint: 0;
+}
+/* Where glass gives way (reduced transparency, Linux, high contrast) every
+ * surface is nearly opaque, whatever the setting says. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-user-tint: 0.92 !important;
+  }
+}
+html[data-os="linux"],
+html[data-contrast="high"] {
+  --glass-user-tint: 0.92 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * Glass chrome: the whole window as glass (html[data-glass-chrome], set by
+ * ThemeProvider's glassChrome). The shell (the template's root, marked
+ * [data-app-shell]) turns into one translucent sheet over <GlassBackdrop>;
+ * its chrome (title bar, sidebar, status bar) joins that sheet with lit
+ * hairlines; and every overlay (menus, popovers, selects, dialogs, sheets,
+ * the palette) becomes real blurred glass over the content. Unlayered, so
+ * it beats the shell's own `bg-background` / `bg-sidebar` utilities.
+ *
+ * The shell itself never takes a backdrop-filter: it would be a backdrop
+ * root, and every glass surface inside it would then see nothing behind.
+ * The backdrop is soft already (GlassBackdrop blurs what it draws).
+ * ════════════════════════════════════════════════════════════════════════ */
+
+html[data-glass-chrome] {
+  --gc-shell: 0.62;
+  --gc-chrome: 0.12;
+  --gc-over: 0.55;
+  --gc-blur: 22px;
+  --gc-sat: 1.6;
+}
+html[data-glass-chrome="clear"] {
+  --gc-shell: 0.38;
+  --gc-chrome: 0;
+  --gc-over: 0.3;
+  --gc-blur: 10px;
+  --gc-sat: 1.3;
+}
+html[data-glass-chrome="frosted"] {
+  --gc-shell: 0.74;
+  --gc-chrome: 0.18;
+  --gc-over: 0.66;
+  --gc-blur: 34px;
+  --gc-sat: 1.5;
+}
+html[data-glass-chrome="tinted"] {
+  --gc-shell: 0.86;
+  --gc-chrome: 0.3;
+  --gc-over: 0.8;
+  --gc-blur: 26px;
+  --gc-sat: 1.4;
+}
+html[data-glass-chrome] {
+  /* The user's Glass setting pulls all of it toward opaque. */
+  --_gc-shell: calc(var(--gc-shell) + (1 - var(--gc-shell)) * var(--glass-user-tint));
+  --_gc-chrome: calc(var(--gc-chrome) + (1 - var(--gc-chrome)) * var(--glass-user-tint));
+  --_gc-over: calc(var(--gc-over) + (1 - var(--gc-over)) * var(--glass-user-tint));
+}
+
+html[data-glass-chrome] [data-app-shell] {
+  background-color: color-mix(in oklab, var(--background) calc(var(--_gc-shell) * 100%), transparent) !important;
+}
+html[data-glass-chrome] [data-app-shell] :is([data-slot="title-bar"], [data-slot="status-bar"], [data-slot="sidebar-nav"], .bg-sidebar) {
+  background-color: color-mix(in oklab, var(--sidebar) calc(var(--_gc-chrome) * 100%), transparent) !important;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06);
+}
+html[data-glass-chrome] :is(
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="select-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="sheet-content"]
+  ) {
+  background-color: color-mix(in oklab, var(--popover) calc(var(--_gc-over) * 100%), transparent) !important;
+  background-image: linear-gradient(180deg in oklch, oklch(1 0 0 / 0.08), oklch(1 0 0 / 0) 40%);
+  -webkit-backdrop-filter: blur(var(--gc-blur)) saturate(var(--gc-sat));
+  backdrop-filter: blur(var(--gc-blur)) saturate(var(--gc-sat));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.3),
+    inset 0 0 0 1px oklch(1 0 0 / 0.08),
+    0 1rem 2.5rem -1rem oklch(0 0 0 / 0.45);
+}
+.dark:is(html[data-glass-chrome]) :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="context-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="sheet-content"]) {
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.14),
+    inset 0 0 0 1px oklch(1 0 0 / 0.06),
+    0 1rem 2.5rem -1rem oklch(0 0 0 / 0.7);
+}
+
+/* The backdrop under a glass shell. */
+.nexis-glass-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nexis-glass-backdrop[data-kind="mesh"] {
+  background:
+    radial-gradient(at 12% 18% in oklch, var(--terminal-ansi-magenta) 0, transparent 50%),
+    radial-gradient(at 85% 8% in oklch, var(--terminal-ansi-cyan) 0, transparent 45%),
+    radial-gradient(at 78% 88% in oklch, var(--terminal-ansi-yellow) 0, transparent 50%),
+    radial-gradient(at 18% 92% in oklch, var(--terminal-ansi-blue) 0, transparent 45%),
+    radial-gradient(at 50% 50% in oklch, var(--terminal-ansi-green) 0, transparent 60%),
+    var(--background);
+}
+.nexis-glass-backdrop[data-kind="bloom"] {
+  background: var(--background);
+}
+.nexis-glass-backdrop[data-kind="bloom"] > span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(4rem);
+  opacity: 0.85;
+}
+.nexis-glass-backdrop[data-kind="image"] > img {
+  position: absolute;
+  inset: -2rem;
+  width: calc(100% + 4rem);
+  height: calc(100% + 4rem);
+  object-fit: cover;
+  filter: blur(var(--glass-backdrop-blur, 24px)) saturate(1.3);
+}
+/* Where glass gives way, the shell is opaque again. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-glass-chrome] [data-app-shell] {
+    background-color: var(--background) !important;
+  }
+}
+html[data-os="linux"][data-glass-chrome] [data-app-shell],
+html[data-contrast="high"][data-glass-chrome] [data-app-shell] {
+  background-color: var(--background) !important;
+}
+html[data-os="linux"][data-glass-chrome] :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="context-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="sheet-content"]),
+html[data-contrast="high"][data-glass-chrome] :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="context-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="sheet-content"]) {
+  background-color: var(--popover) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

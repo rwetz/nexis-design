@@ -263,6 +263,13 @@ describe("design rules", () => {
     expect(hits).toEqual([]);
   });
 
+  it("nothing near glass blends: it switches off the backdrop filter (RULES R6.14)", () => {
+    const glass = [...walk(join(ROOT, "src/components/ui")), ...walk(join(ROOT, "src/styles"), [".css"]), ...walk(join(ROOT, "src/lib"))].filter(
+      ([rel]) => /glass/.test(rel),
+    );
+    expect(offenders(glass, /mix-blend|mix-blend-mode|\bmix-blend-/, (_rel, line) => /^\s*(\/\/|\*|-)/.test(line))).toEqual([]);
+  });
+
   it("high-contrast tokens are declared on body, where they beat inline theme vars", () => {
     const css = readFileSync(join(ROOT, "src/styles/globals.css"), "utf8");
     expect(css).toMatch(/html\[data-contrast="high"\] body \{[^}]*--muted-foreground:/);

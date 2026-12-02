@@ -149,27 +149,40 @@ the window's CSS width, which Auto follows. Sizes that must not scale (1px
 hairlines, a canvas) are in px. Nothing reads the window size to pick font
 sizes by itself. Read the scale with `useTheme().interfaceScale`.
 
-**R2.2 Auto steps.** In Auto (the default), the scale follows the window's
-width in CSS pixels, in fixed steps so it never drifts:
+**R2.2 Auto fits the window.** In Auto (the default) the scale is
+continuous: it follows the window's CSS size, width and height both, with
+no hand-picked screens. A 1440×900 window is 100%; the scale is the
+tighter of `width / 1440` and `height / 900`, raised to 0.6, so a bigger
+window shows bigger type *and* more of it. It lands between 90% and 200%,
+moves in 2.5% steps (so dragging an edge
+doesn't reflow every pixel), and holds its value until the raw value is a
+step away. CSS pixels already include the OS's scale factor.
 
-| Window width (CSS px) | Scale |
+| Window (CSS px) | Auto |
 |---|---|
-| below 1600 | 100% |
-| 1600 to 2199 | 112.5% |
-| 2200 to 2999 | 125% |
-| 3000 and up | 150% |
+| 1280×800 | 92.5% |
+| 1440×900, or a 13" MacBook's 1470×956 | 100% |
+| 1920×1080, or a 16" MacBook's 1728×1117 | 112.5% |
+| 2560×1440, or 4K at 150% | 132.5% |
+| 3840×2160, 4K at 100% | 170% |
 
-The step is chosen when the window opens and when it's resized past a
-boundary, with 64px of hysteresis so dragging the edge near a boundary
-doesn't flicker between steps. The OS's own scale factor is already in CSS
-pixels, so a 4K screen at 150% OS scale (2560 CSS px) gets 125%.
+A maximised window is a little shorter than its screen (title bar, menu
+bar, dock), so it lands a step or so lower.
 
 **R2.3 The setting.** Every app's Settings has **Interface size** under
-Appearance: `Auto`, `100%`, `112%`, `125%`, `150%` as a `Segmented` bound to
-`useTheme().interfaceSize` / `setInterfaceSize` (the settings template has
-it). `Ctrl+=` / `Ctrl+-` / `Ctrl+0` step it and reset to Auto; the provider
-binds them unless `interfaceShortcuts={false}`. It's stored under
-`<storageKey>:ui-size` and reported through `onChange`.
+Appearance: the package's `<InterfaceSizeControl />` in a `SettingRow`
+with `align="stretch"` (the settings template has it). It is Auto or
+Fixed and one slider that always reads the scale on screen, from 75% to
+250%, with a tick where Auto alone would sit. In Auto the slider sets the
+user's **adjustment** (`interfaceAdjust`, 0.75 to 1.5), which multiplies
+whatever Auto picks, so "a bit bigger" carries from a laptop to a 4K
+monitor instead of being one number tuned for one screen. In Fixed it sets
+the scale itself. `Ctrl+=` / `Ctrl+-` move it 5% (the adjustment in Auto,
+the size in Fixed) and `Ctrl+0` resets to Auto with no adjustment; the
+provider binds them unless `interfaceShortcuts={false}`. Stored under
+`<storageKey>:ui-size` and `<storageKey>:ui-adjust`, reported through
+`onChange`. Read the scale in effect with `useTheme().interfaceScale` and
+Auto's own pick with `interfaceAutoScale`.
 
 **R2.4 Content with its own zoom.** A canvas, an image stage, a code editor
 or a terminal sizes its content in px (or from its own zoom setting), so the
@@ -177,9 +190,12 @@ interface scale leaves it alone; the chrome around it scales. `.zoom-content`
 / `--app-zoom` remain for an app's own Ctrl± content zoom where it has one,
 and are separate from this.
 
-**R2.5 Design at 100%, check at all four.** Lay out at 100% and 1280×800.
-Then look at every screen at the sizes in §12. A layout that only works at
-one scale is a bug.
+**R2.5 Design at 100%, check across the range.** Lay out at 100% and
+1280×800. Then look at every screen at 75%, 100%, 150% and 250%, and at the
+window sizes in §12. A layout that only works at one scale, or on one
+screen, is a bug. Nothing reads the window size to pick a font size of its
+own: if a page needs to fit a short window, it changes layout (fold a
+sidebar, shrink a hero band), and the scale handles type.
 
 ---
 
@@ -462,7 +478,8 @@ coloured bar.
 **R6.4 No rainbow, no gradients on UI.** Text and icons are one flat token
 colour. No per-category colours, no hover gradients, no aurora borders in
 chrome. `rainbowAccent`, `RainbowDefs` and `AuroraBorder` are gone from the
-package (Nexis keeps its own copy). Tripwired.
+package (Nexis keeps its own copy). Tripwired. Glass is a material for surfaces over
+imagery, not a colour on text: R6.9 to R6.14.
 
 **R6.5 Status is a tone.** `success` / `warning` / `destructive` / `info`
 mean status and nothing else. An "edited" marker is a neutral dot
@@ -492,6 +509,63 @@ colour on the way. An `oklab` line kept only as a fallback says so in a
 comment. The `ColorPicker`'s fields are the exception: they draw sRGB's own
 HSV space. Masks are alpha only and need no method. Tripwired for the
 stylesheets.
+
+**R6.9 Glass goes over imagery, nowhere else.** A glass component is for
+something that floats over a picture, a video, a running game, a canvas or a
+hero: art with something in it to bend. Over plain app chrome (a list, a
+table, a form, settings, a dialog over a document) glass has nothing behind
+it and reads as a grey box, so the ordinary component does the job; window
+glass (R6.10) is how a whole app goes glass. docs/GLASS.md has the
+component for each job. Look.
+
+| Where it floats | Use | Never |
+|---|---|---|
+| Actions and tools over art, media, a game or a canvas | `GlassButton`, `GlassToolbar`, `GlassSegmented`, `GlassSlider`, `GlassSwitch` | the ordinary `Button` or `Toolbar` with a translucent class |
+| A menu, popover or tooltip opened from a glass control, or by right-clicking art | `GlassContextMenu`, `GlassDropdownMenu`, `GlassPopover`, `GlassTooltipContent` | a glass menu from an ordinary control |
+| A dialog or sheet over a game, a player or art | `GlassDialog`, `GlassSheetContent`, `GlassActionSheet` | a glass dialog over a document or a table |
+| News over a running thing | `GlassNotification`, `GlassHud` | `toast` over a full-screen game |
+| A library, store or launcher's art | `GlassCard` + `GlassBadge`, `GlassDock`, `GlassNowPlaying` | glass on every card in a grid of rows |
+| Navigation over a hero or a canvas | `GlassSidebar`, `GlassTabBar`, `GlassBreadcrumb`, `GlassPageControl` | the app's own navigation (`SidebarNav`, `GlidingTabs`) |
+| Decoration over art: a partition, a privacy pane | `ReededGlass`, `GlassBlock`, `FrostedGlass` | under text, or over flat colour |
+| Editors, consoles, IDEs, dashboards, data-dense tables | the ordinary components | any glass component |
+
+**R6.10 Window glass.** The whole window as glass is `glassChrome`
+(docs/GLASS.md): the shell's root carries `data-app-shell` and renders
+`<GlassBackdrop />`; nothing else changes in the app (the ordinary menus,
+dialogs and sheets turn to glass on their own, and stay the ordinary
+components). Media, launchers, galleries and showcase apps may scaffold with
+`--glass regular` or `frosted`; dashboards stay `off` unless asked;
+editors, consoles and dense tables stay `off`. The shell never takes a
+`backdrop-filter`.
+
+**R6.11 Text on glass.** Text beyond a label of a word or two sits on
+`regular` glass (a panel, a menu, a caption strip), never on `default` or
+`clear`, and never on textured glass: put a `regular` pane or a
+`GlassBadge` on top. Text and icons on glass stay one flat token (R6.4); a
+selected item is `--glass-selection`, the neutral selection (R6.3). Look.
+
+**R6.12 One layer of glass.** Glass never sits on unrelated glass. What
+belongs to a glass surface may sit on it (a toolbar's buttons, a badge on a
+card, a menu opened from a glass control), but a glass panel on a glass
+panel, or a glass control in a glass dialog's body, is one layer too many:
+the inner one has nothing to bend but frost. Look.
+
+**R6.13 One showpiece a screen.** Textured glass, the dock and a now-playing
+bar are showpieces: at most one on a screen, so the eye has one place to
+land (P3). Everyday glass (buttons, toolbars, menus, captions) has no
+limit beyond R6.9. Look.
+
+**R6.14 Glass must read without the bend.** The bend, its dispersion and
+textured glass's bend are Chromium extras (WebView2 on Windows). On macOS,
+on Linux, in high contrast and under reduced transparency the surface is a
+frosted (or nearly opaque) pane with its rim, and it must still read: never
+use the bend to say anything (a state, a selection). Colours come from the
+`--glass` tokens (R6.1), and nothing near glass uses `mix-blend-mode`: a
+blending sibling switches off every backdrop filter on the surface in
+Chromium. Tripwired for the package (the blend). The user's **Glass** setting
+(`<GlassTintControl />`, beside Interface size, every app) holds window
+glass and pulls every glass surface toward opaque; the components follow
+it on their own.
 
 ---
 

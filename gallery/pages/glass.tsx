@@ -58,6 +58,7 @@ import {
   GlassToolbar,
   GlassToolbarButton,
   GlassToolbarSeparator,
+  GlassTintControl,
   GlassTooltipContent,
   FrostedGlass,
   GlassAccordion,
@@ -1295,6 +1296,15 @@ export function GlassPage() {
           </GlassArt>
         </Demo>
       </Grid>
+      <Demo
+        title="The Glass setting"
+        meta="window glass, and clear to tinted for every surface on this page"
+        props={["GlassTintControl"]}
+      >
+        <div className="w-full max-w-md">
+          <GlassTintControl />
+        </div>
+      </Demo>
     </Page>
   );
 }
