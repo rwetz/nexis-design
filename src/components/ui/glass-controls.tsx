@@ -13,6 +13,7 @@
  * They take Nexis' colours (primary, destructive) and sizes, not iOS's.
  */
 import * as React from "react";
+import { Slider as SliderPrimitive } from "radix-ui";
 import { Icon, type IconName } from "../../icon/icon";
 import { cn } from "../../lib/utils";
 import { glassClasses, useLiquidGlass, usePressLight } from "./liquid-glass";
@@ -240,5 +241,143 @@ export function GlassSwitch({ checked, onCheckedChange, className, ...props }: G
         )}
       />
     </button>
+  );
+}
+
+// ── Slider ─────────────────────────────────────────────────────────────────
+
+export type GlassSliderProps = React.ComponentProps<typeof SliderPrimitive.Root> & {
+  /** Accessible name for the thumb. */
+  label?: string;
+};
+
+/** A slider on a thin glass track; held, the thumb swells into a lens over the fill. */
+export function GlassSlider({ className, label, defaultValue, value, min = 0, max = 100, ...props }: GlassSliderProps) {
+  const [held, setHeld] = React.useState(false);
+  const count = (Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min]).length;
+  return (
+    <SliderPrimitive.Root
+      data-slot="glass-slider"
+      defaultValue={defaultValue}
+      value={value}
+      min={min}
+      max={max}
+      className={cn("relative flex h-7 w-full touch-none items-center select-none data-disabled:opacity-50", className)}
+      onPointerDown={() => setHeld(true)}
+      onPointerUp={() => setHeld(false)}
+      onLostPointerCapture={() => setHeld(false)}
+      {...props}
+    >
+      <SliderPrimitive.Track className="relative h-2 grow overflow-hidden rounded-full bg-(--glass-selection) shadow-[inset_0_0_0_0.5px_var(--glass-edge)]">
+        <SliderPrimitive.Range className="absolute h-full rounded-full bg-primary" />
+      </SliderPrimitive.Track>
+      {Array.from({ length: count }, (_, index) => (
+        <GlassSliderThumb key={index} held={held} label={label} />
+      ))}
+    </SliderPrimitive.Root>
+  );
+}
+
+function GlassSliderThumb({ held, label }: { held: boolean; label?: string }) {
+  const own = React.useRef<HTMLSpanElement>(null);
+  useLiquidGlass(own, { variant: "clear" });
+  return (
+    <SliderPrimitive.Thumb
+      ref={own}
+      aria-label={label}
+      className={cn(
+        "block h-5 w-8 rounded-full outline-none shadow-[0_2px_6px_rgb(0_0_0/0.2)]",
+        "focus-visible:ring-2 focus-visible:ring-ring/60",
+        `transition-[scale,background-color] ${SPRING}`,
+        held ? "scale-[1.4] bg-(--glass-clear)" : "bg-(--glass-light)",
+      )}
+    />
+  );
+}
+
+// ── Toolbar ────────────────────────────────────────────────────────────────
+
+/**
+ * One glass capsule holding a row of plain buttons, as a floating toolbar
+ * over a canvas or a player. The buttons share the glass rather than each
+ * being their own.
+ */
+export function GlassToolbar({ className, variant = "default", ...props }: React.ComponentProps<"div"> & { variant?: "default" | "clear" }) {
+  const own = React.useRef<HTMLDivElement>(null);
+  useLiquidGlass(own, { variant });
+  return (
+    <div
+      ref={own}
+      role="toolbar"
+      data-slot="glass-toolbar"
+      className={cn(glassClasses(variant), "inline-flex items-center gap-0.5 rounded-full p-1", className)}
+      {...props}
+    />
+  );
+}
+
+export function GlassToolbarButton({
+  icon,
+  active = false,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"button"> & { icon?: IconName; /** Shown as on, for a toggle. */ active?: boolean }) {
+  const press = usePressLight<HTMLButtonElement>();
+  return (
+    <button
+      type="button"
+      data-slot="glass-toolbar-button"
+      aria-pressed={active || undefined}
+      className={cn(
+        "relative inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full text-sm font-medium outline-none select-none",
+        children ? "px-3" : "px-0",
+        "hover:bg-(--glass-selection) focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50",
+        `transition-[scale,background-color] ${SPRING}`,
+        active && "bg-primary text-primary-foreground hover:bg-primary",
+        press.pressed && "scale-[1.08]",
+        className,
+      )}
+      {...press.props}
+      {...props}
+    >
+      {icon && <Icon name={icon} />}
+      {children}
+    </button>
+  );
+}
+
+export function GlassToolbarSeparator({ className, ...props }: React.ComponentProps<"span">) {
+  return <span role="separator" aria-orientation="vertical" className={cn("mx-1 h-4 w-px bg-(--glass-edge)", className)} {...props} />;
+}
+
+// ── Field ──────────────────────────────────────────────────────────────────
+
+export type GlassFieldProps = Omit<React.ComponentProps<"input">, "size"> & {
+  /** Shown before the text: a search field takes "search". */
+  icon?: IconName;
+  /** Shown after the text, such as a clear button or a shortcut. */
+  end?: React.ReactNode;
+};
+
+/** A text field on a glass capsule, as a search bar floating over content. */
+export function GlassField({ icon, end, className, ...props }: GlassFieldProps) {
+  const own = React.useRef<HTMLLabelElement>(null);
+  useLiquidGlass(own);
+  return (
+    <label
+      ref={own}
+      data-slot="glass-field"
+      className={cn(
+        glassClasses("default"),
+        "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm",
+        "focus-within:ring-2 focus-within:ring-ring/60 has-disabled:opacity-50",
+        className,
+      )}
+    >
+      {icon && <Icon name={icon} className="shrink-0 text-muted-foreground" />}
+      <input className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" {...props} />
+      {end}
+    </label>
   );
 }

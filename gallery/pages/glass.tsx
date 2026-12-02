@@ -5,7 +5,45 @@
 // ╚══════════════════════════════════════╝
 
 import * as React from "react";
-import { cn, GlassButton, GlassSegmented, GlassSwitch, LiquidGlass } from "@nexis/design";
+import {
+  cn,
+  GlassButton,
+  GlassContextMenu,
+  GlassContextMenuCheckboxItem,
+  GlassContextMenuContent,
+  GlassContextMenuItem,
+  GlassContextMenuLabel,
+  GlassContextMenuQuickAction,
+  GlassContextMenuQuickActions,
+  GlassContextMenuSeparator,
+  GlassContextMenuSub,
+  GlassContextMenuSubContent,
+  GlassContextMenuSubTrigger,
+  GlassContextMenuTrigger,
+  GlassDropdownMenu,
+  GlassDropdownMenuContent,
+  GlassDropdownMenuItem,
+  GlassDropdownMenuLabel,
+  GlassDropdownMenuRadioGroup,
+  GlassDropdownMenuRadioItem,
+  GlassDropdownMenuSeparator,
+  GlassDropdownMenuTrigger,
+  GlassField,
+  GlassPopover,
+  GlassPopoverContent,
+  GlassPopoverTrigger,
+  GlassSegmented,
+  GlassSlider,
+  GlassSwitch,
+  GlassToolbar,
+  GlassToolbarButton,
+  GlassToolbarSeparator,
+  GlassTooltipContent,
+  Icon,
+  LiquidGlass,
+  Tooltip,
+  TooltipTrigger,
+} from "@nexis/design";
 import { Demo, Grid, Page } from "../kit";
 
 // Glass needs something to bend: art with edges in it (stripes, lettering,
@@ -43,6 +81,13 @@ export function GlassPage() {
   const [hud, setHud] = React.useState(true);
   const [vsync, setVsync] = React.useState(false);
   const [playing, setPlaying] = React.useState(true);
+  const [updates, setUpdates] = React.useState(true);
+  const [hidden, setHidden] = React.useState(false);
+  const [sort, setSort] = React.useState("recent");
+  const [tool, setTool] = React.useState<"select" | "brush" | "text">("brush");
+  const [volume, setVolume] = React.useState([64]);
+  const [query, setQuery] = React.useState("");
+  const [picked, setPicked] = React.useState("Right-click the cover");
   return (
     <Page
       title="Glass"
@@ -109,6 +154,131 @@ export function GlassPage() {
               <GlassButton icon={playing ? "pause" : "play"} aria-label={playing ? "Pause" : "Resume"} onClick={() => setPlaying(!playing)} />
               <GlassButton icon="refresh" aria-label="Restart" />
               <GlassButton icon="expand" aria-label="Full screen" />
+            </LiquidGlass>
+          </GlassArt>
+        </Demo>
+      </Grid>
+      <Demo title="GlassContextMenu" meta="right-click: quick actions on top, a list under them" flush>
+        <GlassArt a={2} b={5} className="m-4 grid h-80 place-items-center p-6">
+          <GlassContextMenu>
+            <GlassContextMenuTrigger asChild>
+              <LiquidGlass variant="clear" className="flex h-48 w-36 flex-col justify-end gap-0.5 rounded-2xl p-3 text-left">
+                <span className="text-ui font-semibold">Ridge Runner</span>
+                <span className="text-caption text-foreground/70">{picked}</span>
+              </LiquidGlass>
+            </GlassContextMenuTrigger>
+            <GlassContextMenuContent className="w-80">
+              <GlassContextMenuQuickActions>
+                <GlassContextMenuQuickAction icon="play" onSelect={() => setPicked("Playing")}>
+                  Play
+                </GlassContextMenuQuickAction>
+                <GlassContextMenuQuickAction icon="heart" onSelect={() => setPicked("Favourited")}>
+                  Favourite
+                </GlassContextMenuQuickAction>
+                <GlassContextMenuQuickAction icon="link" onSelect={() => setPicked("Link copied")}>
+                  Copy link
+                </GlassContextMenuQuickAction>
+                <GlassContextMenuQuickAction icon="delete" variant="destructive" onSelect={() => setPicked("Removed")}>
+                  Remove
+                </GlassContextMenuQuickAction>
+              </GlassContextMenuQuickActions>
+              <GlassContextMenuItem icon="folder-open" shortcut="Ctrl O" onSelect={() => setPicked("Opened folder")}>
+                Show in folder
+              </GlassContextMenuItem>
+              <GlassContextMenuItem icon="settings" onSelect={() => setPicked("Properties")}>
+                Properties
+              </GlassContextMenuItem>
+              <GlassContextMenuSub>
+                <GlassContextMenuSubTrigger icon="library">Add to collection</GlassContextMenuSubTrigger>
+                <GlassContextMenuSubContent>
+                  <GlassContextMenuItem onSelect={() => setPicked("Added to Racing")}>Racing</GlassContextMenuItem>
+                  <GlassContextMenuItem onSelect={() => setPicked("Added to Co-op")}>Co-op</GlassContextMenuItem>
+                  <GlassContextMenuItem icon="add">New collection</GlassContextMenuItem>
+                </GlassContextMenuSubContent>
+              </GlassContextMenuSub>
+              <GlassContextMenuSeparator />
+              <GlassContextMenuLabel>Library</GlassContextMenuLabel>
+              <GlassContextMenuCheckboxItem checked={updates} onCheckedChange={setUpdates}>
+                Keep up to date
+              </GlassContextMenuCheckboxItem>
+              <GlassContextMenuCheckboxItem checked={hidden} onCheckedChange={setHidden}>
+                Hide from library
+              </GlassContextMenuCheckboxItem>
+            </GlassContextMenuContent>
+          </GlassContextMenu>
+        </GlassArt>
+      </Demo>
+      <Grid cols={2}>
+        <Demo title="GlassDropdownMenu" meta="from a glass button" flush>
+          <GlassArt a={1} b={4} className="m-4 grid h-48 place-items-center p-6">
+            <GlassDropdownMenu>
+              <GlassDropdownMenuTrigger asChild>
+                <GlassButton icon="filter">Sort</GlassButton>
+              </GlassDropdownMenuTrigger>
+              <GlassDropdownMenuContent>
+                <GlassDropdownMenuLabel>Sort by</GlassDropdownMenuLabel>
+                <GlassDropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+                  <GlassDropdownMenuRadioItem value="recent">Recently played</GlassDropdownMenuRadioItem>
+                  <GlassDropdownMenuRadioItem value="name">Name</GlassDropdownMenuRadioItem>
+                  <GlassDropdownMenuRadioItem value="size">Size on disk</GlassDropdownMenuRadioItem>
+                </GlassDropdownMenuRadioGroup>
+                <GlassDropdownMenuSeparator />
+                <GlassDropdownMenuItem icon="refresh">Rescan library</GlassDropdownMenuItem>
+              </GlassDropdownMenuContent>
+            </GlassDropdownMenu>
+          </GlassArt>
+        </Demo>
+        <Demo title="GlassPopover" meta="a small glass panel, and a glass tooltip" flush>
+          <GlassArt a={3} b={1} className="m-4 flex h-48 items-center justify-center gap-3 p-6">
+            <GlassPopover>
+              <GlassPopoverTrigger asChild>
+                <GlassButton icon="info">Details</GlassButton>
+              </GlassPopoverTrigger>
+              <GlassPopoverContent>
+                <div className="flex items-center gap-2 font-semibold">
+                  <Icon name="gamepad" /> Ridge Runner
+                </div>
+                <p className="text-foreground/80">Last played today, 3 h 12 m in all. 14.2 GB on disk.</p>
+              </GlassPopoverContent>
+            </GlassPopover>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <GlassButton icon="star" aria-label="Rate" />
+              </TooltipTrigger>
+              <GlassTooltipContent>Rate this game</GlassTooltipContent>
+            </Tooltip>
+          </GlassArt>
+        </Demo>
+      </Grid>
+      <Grid cols={2}>
+        <Demo title="GlassToolbar" meta="buttons sharing one capsule" flush>
+          <GlassArt a={4} b={2} className="m-4 grid h-48 place-items-center p-6">
+            <GlassToolbar>
+              <GlassToolbarButton icon="cursor" aria-label="Select" active={tool === "select"} onClick={() => setTool("select")} />
+              <GlassToolbarButton icon="brush" aria-label="Brush" active={tool === "brush"} onClick={() => setTool("brush")} />
+              <GlassToolbarButton icon="text" aria-label="Text" active={tool === "text"} onClick={() => setTool("text")} />
+              <GlassToolbarSeparator />
+              <GlassToolbarButton icon="undo" aria-label="Undo" />
+              <GlassToolbarButton icon="redo" aria-label="Redo" />
+              <GlassToolbarSeparator />
+              <GlassToolbarButton icon="download">Export</GlassToolbarButton>
+            </GlassToolbar>
+          </GlassArt>
+        </Demo>
+        <Demo title="GlassSlider" meta="hold the thumb: it swells into a lens · with GlassField" flush>
+          <GlassArt a={5} b={3} className="m-4 flex h-48 flex-col items-center justify-center gap-4 p-6">
+            <GlassField
+              icon="search"
+              placeholder="Search your library"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="w-72"
+              end={query && <GlassToolbarButton icon="close" aria-label="Clear" className="-mr-3 h-7 min-w-7" onClick={() => setQuery("")} />}
+            />
+            <LiquidGlass className="flex w-72 items-center gap-3 rounded-full px-4 py-1">
+              <Icon name="minus" size="sm" className="text-foreground/70" />
+              <GlassSlider label="Volume" value={volume} onValueChange={setVolume} />
+              <Icon name="add" size="sm" className="text-foreground/70" />
             </LiquidGlass>
           </GlassArt>
         </Demo>
