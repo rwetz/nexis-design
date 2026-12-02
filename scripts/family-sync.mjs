@@ -29,7 +29,9 @@ const only = (() => {
   return i === -1 ? null : new Set(args[i + 1].split(",").map((s) => s.trim().toLowerCase()));
 })();
 
-const sh = (cwd, cmd, ...a) => execFileSync(cmd, a, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+// On Windows pnpm and npm are .cmd shims, which only start through a shell.
+const shim = (cmd) => process.platform === "win32" && (cmd === "pnpm" || cmd === "npm");
+const sh = (cwd, cmd, ...a) => execFileSync(cmd, a, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], shell: shim(cmd) }).trim();
 const tryOut = (cwd, cmd, ...a) => {
   try {
     return sh(cwd, cmd, ...a);
