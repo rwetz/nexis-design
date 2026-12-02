@@ -285,6 +285,15 @@ describe("design rules", () => {
     expect(missing).toEqual([]);
   });
 
+  it("the woven heptagram is drawn at 20px or more (RULES R17.5)", () => {
+    // Below lg its weave closes into a blur; the line form, "nexis", is the
+    // small one. No size means sm (14), so a bare use is caught too.
+    const BIG = /\bsize=(?:["'](?:lg|xl)["']|\{(?:[2-9]\d|\d{3,})\})/;
+    expect(
+      offenders(EVERYTHING, /name=["']nexis-woven["']/, (_rel, line) => /^\s*(\/\/|\*)/.test(line) || BIG.test(line)),
+    ).toEqual([]);
+  });
+
   it("every template opens a command palette and draws a title bar", () => {
     for (const [rel, src] of walk(join(ROOT, "templates"), [".tsx"])) {
       expect(src, `${rel}: title bar`).toMatch(/<TitleBar\b/);

@@ -2,6 +2,8 @@ import * as React from "react";
 import { cn, Icon, ICON_NAMES, ICON_SIZE, Input, Switch, Label } from "@nexis/design";
 import { Demo, Page } from "../kit";
 
+const WEIGHTS = ["thin", "light", "regular", "bold", "fill", "duotone"] as const;
+
 export function IconsPage() {
   const [q, setQ] = React.useState("");
   const [active, setActive] = React.useState(false);
@@ -23,6 +25,43 @@ export function IconsPage() {
             </span>
           </div>
         ))}
+      </Demo>
+      <Demo
+        title="Heptagram"
+        meta="nexis · nexis-woven, every weight"
+        props={false}
+        bodyClassName="gap-6"
+      >
+        {(["nexis", "nexis-woven"] as const).map((n) => (
+          <div key={n} className="flex flex-col gap-3">
+            <span className="font-mono text-ui text-muted-foreground">{n}</span>
+            <div className="flex flex-wrap items-end gap-8">
+              {WEIGHTS.map((w) => (
+                <div key={w} className="flex flex-col items-center gap-2">
+                  <Icon name={n} size={48} weight={w} />
+                  <span className="text-caption text-muted-foreground">{w}</span>
+                </div>
+              ))}
+              <div className="flex items-end gap-4 border-l border-border/60 pl-8">
+                {(Object.keys(ICON_SIZE) as (keyof typeof ICON_SIZE)[]).map((s) => (
+                  <div key={s} className="flex flex-col items-center gap-2">
+                    <Icon name={n} size={s} />
+                    <span className="text-caption text-muted-foreground">{s}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+        <div className="flex items-center gap-3 text-body">
+          <Icon name="nexis" size="md" />
+          <span>Nexis Design</span>
+          <Icon name="settings" size="md" />
+          <Icon name="search" size="md" />
+          <Icon name="nexis" size="md" active />
+          <Icon name="home" size="md" active />
+          <span className="text-muted-foreground">beside Phosphor glyphs, resting and active</span>
+        </div>
       </Demo>
       <Demo
         title="Registry"

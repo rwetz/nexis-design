@@ -823,6 +823,33 @@ art. The launcher keeps the heptagram for apps presented as part of the
 Nexis family. Keep product identity and family affiliation visible in About
 and the README.
 
+**R17.5 Which heptagram.** Four forms of one mark, chosen by where it sits:
+
+| Form | Where | Size |
+|---|---|---|
+| `NexisMark` | The title bar's brand slot, About, a splash: the mark as the app's signature | 18 px in chrome; larger on its own |
+| `<Icon name="nexis" />` | Among other icons: a menu item ("About Nexis"), a palette command, a nav or settings row about the family, a status item, a "Part of Nexis" line | Any step, `xs` to `xl`, sized and weighted like its row (R7.2, R7.5) |
+| `<Icon name="nexis-woven" />` | Where the mark has room and is the subject: an empty state, the header of an About panel, an onboarding or welcome card | `lg` (20) and up, never smaller |
+| The tile (`assets/brand`) | The launcher icon, platform exports, the README banner (R17.2) | Its own sizes |
+
+- **It means Nexis, nothing else.** Never a stand-in for "star",
+  "favourite", "magic", "AI", a rating, a bullet or a loading indicator.
+  Those ideas have their own names.
+- **Once per region.** The title bar's `NexisMark` is the view's mark; a
+  second heptagram beside it, or one per row of a list, turns a signature
+  into wallpaper.
+- **The woven form needs 20 px.** Below that its gaps close into a blur and
+  it reads as a smudged `nexis`. Tripwired.
+- **Weights follow the row.** Regular rests, bold beside `font-medium`
+  text, `active` fills. Thin, light and duotone only at `xl` and up, where
+  the difference shows.
+- **Colour follows R17.1.** `currentColor` like the icons around it;
+  `text-brand` only where the mark itself is the subject, never to make a
+  row stand out.
+- **An app with its own identity** (R17.4) uses it only where it speaks of
+  the family: About, the README, a "Part of Nexis" line. Its own chrome
+  carries its own mark.
+
 ---
 
 ## 18. Charts: which one

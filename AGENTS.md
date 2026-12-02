@@ -399,7 +399,8 @@ const columns: Column<Row, "name" | "rps">[] = [
 <ProportionBar label="Storage" parts={parts} highlight={0} legend={false} />
 <SkeletonGroup label="Loading services"><SkeletonRow /><SkeletonText lines={3} /><SkeletonCard aspect="portrait" /></SkeletonGroup>
 <CardTilt foil? enter? />   // once, near the root, in a browsing app (RULES R8.3); then <ProductCard tilt foil? media? aspect={1.5} …/>, <Shelf enter>, <CollectionCard name count covers tone? />
-<NexisMark className="size-[18px]" />   // the heptagram in currentColor (RULES §17)
+<NexisMark className="size-[18px]" />   // the heptagram in currentColor (RULES §17): title bar, About, splash
+<Icon name="nexis" />   <Icon name="nexis-woven" size="lg|xl" />   // the mark among icons; woven only at 20px+ and only meaning Nexis (R17.5)
 
 // Failure and loading
 <DataBoundary state={state} onRetry={reload} noun="issues" empty={<Empty>…one action…</Empty>}>{(rows) => <DataTable … />}</DataBoundary>
