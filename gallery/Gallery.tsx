@@ -42,6 +42,7 @@ import { FoundationsPage } from "./pages/foundations";
 import { IconsPage } from "./pages/icons";
 import { LayoutPage } from "./pages/layout";
 import { CataloguePage } from "./pages/catalogue";
+import { GlassPage } from "./pages/glass";
 import { LauncherPage } from "./pages/launcher";
 import { RulesPage } from "./pages/rules";
 import { MotionPage } from "./pages/motion";
@@ -64,6 +65,7 @@ type PageId =
   | "layout"
   | "catalogue"
   | "launcher"
+  | "glass"
   | "rules"
   | "motion"
   | "chrome"
@@ -85,6 +87,7 @@ const PAGES: Record<Exclude<PageId, `app-${string}`>, { label: string; icon: Ico
   layout: { label: "Layout", icon: "grid", render: () => <LayoutPage /> },
   catalogue: { label: "Catalogue", icon: "store", render: () => <CataloguePage /> },
   launcher: { label: "Launcher", icon: "play", render: () => <LauncherPage /> },
+  glass: { label: "Glass", icon: "contrast", render: () => <GlassPage /> },
   motion: { label: "Motion", icon: "sparkle", render: () => <MotionPage /> },
   chrome: { label: "Window chrome", icon: "computer", render: () => <ChromePage /> },
   icons: { label: "Icons", icon: "star", render: () => <IconsPage /> },
@@ -95,7 +98,7 @@ type DocId = keyof typeof PAGES;
 // The sidebar's sections, in reading order; prev / next follow the same order.
 const SECTIONS: { title: string; ids: readonly DocId[] }[] = [
   { title: "Design system", ids: ["overview", "rules", "foundations", "themes", "icons", "motion", "chrome"] },
-  { title: "Components", ids: ["controls", "forms", "overlays", "navigation", "data", "charts", "feedback", "layout", "catalogue", "launcher"] },
+  { title: "Components", ids: ["controls", "forms", "overlays", "navigation", "data", "charts", "feedback", "layout", "catalogue", "launcher", "glass"] },
 ];
 const DOC_ORDER = SECTIONS.flatMap((s) => s.ids.map((id) => ({ id, section: s.title })));
 
