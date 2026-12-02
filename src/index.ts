@@ -77,6 +77,7 @@ export * from "./components/ui/panel";
 export * from "./components/ui/liquid-glass";
 export * from "./components/ui/glass-controls";
 export * from "./components/ui/glass-menus";
+export * from "./components/ui/glass-surfaces";
 export * from "./components/ui/popover";
 export * from "./components/ui/progress";
 export * from "./components/ui/property-list";

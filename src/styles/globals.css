@@ -1426,3 +1426,9 @@ html[data-contrast="high"] ::placeholder {
 html[data-contrast="high"] [data-glass-press]::after {
   display: none;
 }
+
+/* GlassProgress with no value: a third of the track sweeping across. */
+@keyframes nexis-glass-sweep {
+  from { translate: -100% 0; }
+  to { translate: 300% 0; }
+}

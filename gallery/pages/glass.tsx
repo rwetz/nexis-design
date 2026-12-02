@@ -8,6 +8,19 @@ import * as React from "react";
 import {
   cn,
   GlassButton,
+  GlassChip,
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+  GlassDock,
+  GlassNotification,
+  GlassProgress,
+  GlassSheetContent,
+  GlassStepper,
   GlassContextMenu,
   GlassContextMenuCheckboxItem,
   GlassContextMenuContent,
@@ -88,6 +101,15 @@ export function GlassPage() {
   const [volume, setVolume] = React.useState([64]);
   const [query, setQuery] = React.useState("");
   const [picked, setPicked] = React.useState("Right-click the cover");
+  const [genres, setGenres] = React.useState<string[]>(["Racing"]);
+  const [players, setPlayers] = React.useState(2);
+  const [download, setDownload] = React.useState(38);
+  const [notice, setNotice] = React.useState(true);
+  const [launched, setLaunched] = React.useState("Hover the dock");
+  React.useEffect(() => {
+    const timer = setInterval(() => setDownload((d) => (d >= 100 ? 0 : d + 3)), 400);
+    return () => clearInterval(timer);
+  }, []);
   return (
     <Page
       title="Glass"
@@ -283,6 +305,127 @@ export function GlassPage() {
           </GlassArt>
         </Demo>
       </Grid>
+      <Grid cols={2}>
+        <Demo title="GlassDialog" meta="a centred dialog, and GlassSheetContent from the bottom" flush>
+          <GlassArt a={1} b={5} className="m-4 flex h-48 items-center justify-center gap-3 p-6">
+            <GlassDialog>
+              <GlassDialogTrigger asChild>
+                <GlassButton variant="destructive">Uninstall…</GlassButton>
+              </GlassDialogTrigger>
+              <GlassDialogContent>
+                <GlassDialogTitle>Uninstall Ridge Runner?</GlassDialogTitle>
+                <GlassDialogDescription>This frees 14.2 GB. Your saves stay in the cloud and come back if you install it again.</GlassDialogDescription>
+                <GlassDialogFooter>
+                  <GlassDialogClose asChild>
+                    <GlassButton>Keep it</GlassButton>
+                  </GlassDialogClose>
+                  <GlassDialogClose asChild>
+                    <GlassButton variant="destructive">Uninstall</GlassButton>
+                  </GlassDialogClose>
+                </GlassDialogFooter>
+              </GlassDialogContent>
+            </GlassDialog>
+            <GlassDialog>
+              <GlassDialogTrigger asChild>
+                <GlassButton icon="users">Invite</GlassButton>
+              </GlassDialogTrigger>
+              <GlassSheetContent>
+                <GlassDialogTitle>Invite to the race</GlassDialogTitle>
+                <GlassDialogDescription>Friends online now. They join your lobby when they accept.</GlassDialogDescription>
+                <div className="flex flex-wrap gap-2">
+                  {["Mara", "Jun", "Tobi", "Ines", "Sol"].map((name) => (
+                    <GlassChip key={name} icon="user">
+                      {name}
+                    </GlassChip>
+                  ))}
+                </div>
+                <GlassDialogFooter>
+                  <GlassDialogClose asChild>
+                    <GlassButton variant="primary">Send invites</GlassButton>
+                  </GlassDialogClose>
+                </GlassDialogFooter>
+              </GlassSheetContent>
+            </GlassDialog>
+          </GlassArt>
+        </Demo>
+        <Demo title="GlassNotification" meta="a banner dropping in over a game" flush>
+          <GlassArt a={2} b={3} className="m-4 flex h-48 flex-col items-center justify-start p-4">
+            {notice ? (
+              <GlassNotification
+                icon="users"
+                title="Mara invited you"
+                time="now"
+                description="Ridge Runner, Lap the mountain road. 3 of 4 seats taken."
+                onDismiss={() => setNotice(false)}
+                actions={
+                  <>
+                    <GlassButton size="sm" variant="primary" onClick={() => setNotice(false)}>
+                      Join
+                    </GlassButton>
+                    <GlassButton size="sm" onClick={() => setNotice(false)}>
+                      Later
+                    </GlassButton>
+                  </>
+                }
+              />
+            ) : (
+              <GlassButton className="my-auto" icon="notification" onClick={() => setNotice(true)}>
+                Show again
+              </GlassButton>
+            )}
+          </GlassArt>
+        </Demo>
+      </Grid>
+      <Grid cols={2}>
+        <Demo title="GlassChip" meta="filters over a gallery" flush>
+          <GlassArt a={3} b={4} className="m-4 flex h-48 flex-wrap content-center items-center justify-center gap-2 p-6">
+            {["Racing", "Co-op", "Open world", "Puzzle", "Indie"].map((genre) => (
+              <GlassChip
+                key={genre}
+                selected={genres.includes(genre)}
+                icon={genres.includes(genre) ? "check" : undefined}
+                onClick={() => setGenres((list) => (list.includes(genre) ? list.filter((g) => g !== genre) : [...list, genre]))}
+              >
+                {genre}
+              </GlassChip>
+            ))}
+          </GlassArt>
+        </Demo>
+        <Demo title="GlassStepper" meta="with GlassProgress, known and unknown" flush props={["GlassStepper", "GlassProgress"]}>
+          <GlassArt a={4} b={5} className="m-4 flex h-48 flex-col items-center justify-center gap-4 p-6">
+            <div className="flex items-center gap-3 text-ui font-medium">
+              Players
+              <GlassStepper label="Players" value={players} onValueChange={setPlayers} min={1} max={4} format={(n) => `${n} of 4`} />
+            </div>
+            <LiquidGlass variant="regular" className="flex w-72 flex-col gap-2 rounded-2xl p-3 text-ui">
+              <div className="flex justify-between">
+                <span className="font-medium">Downloading update</span>
+                <span className="tabular-nums text-foreground/70">{download}%</span>
+              </div>
+              <GlassProgress value={download} label="Update" />
+              <span className="text-foreground/70">Verifying files</span>
+              <GlassProgress label="Verifying" />
+            </LiquidGlass>
+          </GlassArt>
+        </Demo>
+      </Grid>
+      <Demo title="GlassDock" meta="launchers that swell toward the pointer" flush>
+        <GlassArt a={5} b={1} className="m-4 flex h-56 flex-col items-center justify-between p-4">
+          <span className="text-caption font-medium text-foreground/80">{launched}</span>
+          <GlassDock
+            onSelect={(id) => setLaunched(`Opened ${id}`)}
+            items={[
+              { id: "library", label: "Library", icon: "library", running: true },
+              { id: "store", label: "Store", icon: "store" },
+              { id: "friends", label: "Friends", icon: "users", running: true },
+              { id: "messages", label: "Messages", icon: "messages" },
+              { id: "controller", label: "Controller", icon: "gamepad" },
+              { id: "downloads", label: "Downloads", icon: "download", running: true },
+              { id: "settings", label: "Settings", icon: "settings" },
+            ]}
+          />
+        </GlassArt>
+      </Demo>
     </Page>
   );
 }
