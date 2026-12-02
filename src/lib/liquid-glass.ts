@@ -371,7 +371,8 @@ let host: SVGSVGElement | null = null;
 const filters = new Map<string, { id: string; node: SVGElement; users: number }>();
 let next = 0;
 
-function hostSvg(): SVGSVGElement {
+/** The hidden <svg> the glass filters live in. */
+export function hostSvg(): SVGSVGElement {
   if (host?.isConnected) return host;
   host = document.createElementNS(SVG_NS, "svg") as SVGSVGElement;
   host.setAttribute("aria-hidden", "true");

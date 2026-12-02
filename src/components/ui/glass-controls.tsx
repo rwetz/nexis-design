@@ -68,7 +68,13 @@ export function GlassButton({ className, variant = "glass", size = "md", icon, c
 
 // ── Segmented ──────────────────────────────────────────────────────────────
 
-export type GlassSegment<Id extends string> = { id: Id; label?: string; icon?: IconName };
+export type GlassSegment<Id extends string> = {
+  id: Id;
+  label?: string;
+  icon?: IconName;
+  /** A count or short mark on the segment's corner, such as unread messages. */
+  badge?: number | string;
+};
 
 /**
  * A choice between a few options on a glass track. The thumb springs to the
@@ -80,6 +86,7 @@ export function GlassSegmented<Id extends string>({
   onChange,
   label,
   size = "md",
+  stacked = false,
   className,
 }: {
   segments: readonly GlassSegment<Id>[];
@@ -88,6 +95,8 @@ export function GlassSegmented<Id extends string>({
   /** Accessible name for the group. */
   label: string;
   size?: "sm" | "md" | "lg";
+  /** Icon over label, as a tab bar lays them out. */
+  stacked?: boolean;
   className?: string;
 }) {
   const track = React.useRef<HTMLDivElement>(null);
@@ -181,14 +190,19 @@ export function GlassSegmented<Id extends string>({
               items.current.get(next.id)?.focus();
             }}
             className={cn(
-              "relative z-[1] inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 font-medium outline-none",
+              "relative z-[1] inline-flex items-center justify-center rounded-full font-medium outline-none",
               "focus-visible:ring-2 focus-visible:ring-ring/60",
-              HEIGHT[size],
+              stacked ? "min-w-16 flex-col gap-0.5 px-4 py-1.5 text-micro" : cn("gap-1.5 px-3.5", HEIGHT[size]),
               on ? "text-foreground" : "text-foreground/70",
             )}
           >
-            {segment.icon && <Icon name={segment.icon} />}
+            {segment.icon && <Icon name={segment.icon} size={stacked ? "md" : undefined} />}
             {segment.label}
+            {segment.badge !== undefined && (
+              <span className="absolute top-0.5 right-2 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-micro leading-none font-semibold text-(--glass-light) tabular-nums">
+                {segment.badge}
+              </span>
+            )}
           </button>
         );
       })}
@@ -380,4 +394,22 @@ export function GlassField({ icon, end, className, ...props }: GlassFieldProps) 
       {end}
     </label>
   );
+}
+
+// ── Tab bar ────────────────────────────────────────────────────────────────
+
+/**
+ * A floating tab bar: icons over labels on one glass capsule, the chosen tab
+ * on a sliding thumb that lifts into a lens while dragged. It is
+ * GlassSegmented, stacked; the `navigation` landmark is yours to add.
+ */
+export function GlassTabBar<Id extends string>({
+  tabs,
+  label = "Tabs",
+  ...props
+}: Omit<React.ComponentProps<typeof GlassSegmented<Id>>, "segments" | "stacked" | "size" | "label"> & {
+  tabs: readonly (GlassSegment<Id> & { label: string; icon: IconName })[];
+  label?: string;
+}) {
+  return <GlassSegmented {...props} label={label} segments={tabs} stacked />;
 }

@@ -7,7 +7,14 @@
 import * as React from "react";
 import {
   cn,
+  GlassBadge,
   GlassButton,
+  GlassCard,
+  GlassHud,
+  GlassNowPlaying,
+  GlassSidebar,
+  GlassSpotlight,
+  GlassTabBar,
   GlassChip,
   GlassDialog,
   GlassDialogClose,
@@ -52,6 +59,9 @@ import {
   GlassToolbarButton,
   GlassToolbarSeparator,
   GlassTooltipContent,
+  FrostedGlass,
+  GlassBlock,
+  ReededGlass,
   Icon,
   LiquidGlass,
   Tooltip,
@@ -89,8 +99,24 @@ function GlassArt({ a, b, children, className }: { a: number; b: number; childre
   );
 }
 
+// Square cover art for the player: the brand colour, turned by `hue`.
+function GlassCover({ hue }: { hue: number }) {
+  return (
+    <div
+      className="size-full"
+      style={{
+        background: [
+          `radial-gradient(circle at 30% 30% in oklch, oklch(from var(--brand) l c calc(h + ${hue})), transparent 60%)`,
+          `linear-gradient(140deg in oklch, oklch(from var(--brand) l c calc(h + ${hue + 120})), var(--background))`,
+        ].join(", "),
+      }}
+    />
+  );
+}
+
 export function GlassPage() {
   const [view, setView] = React.useState<"library" | "store" | "friends">("library");
+  const [reed, setReed] = React.useState(12);
   const [hud, setHud] = React.useState(true);
   const [vsync, setVsync] = React.useState(false);
   const [playing, setPlaying] = React.useState(true);
@@ -110,6 +136,32 @@ export function GlassPage() {
     const timer = setInterval(() => setDownload((d) => (d >= 100 ? 0 : d + 3)), 400);
     return () => clearInterval(timer);
   }, []);
+  const [tab, setTab] = React.useState<"home" | "library" | "friends" | "store">("home");
+  const [place, setPlace] = React.useState<"recent" | "installed" | "favourites" | "racing" | "coop">("recent");
+  const [spotlight, setSpotlight] = React.useState(false);
+  const [found, setFound] = React.useState("Nothing picked yet");
+  const [track, setTrack] = React.useState(0);
+  const [position, setPosition] = React.useState(48);
+  const [listening, setListening] = React.useState(false);
+  const [level, setLevel] = React.useState(50);
+  const [hudShown, setHudShown] = React.useState(false);
+  const hudTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const nudge = (delta: number) => {
+    setLevel((l) => Math.min(100, Math.max(0, l + delta)));
+    setHudShown(true);
+    clearTimeout(hudTimer.current);
+    hudTimer.current = setTimeout(() => setHudShown(false), 1200);
+  };
+  React.useEffect(() => {
+    if (!listening) return;
+    const timer = setInterval(() => setPosition((p) => (p >= 214 ? 0 : p + 1)), 1000);
+    return () => clearInterval(timer);
+  }, [listening]);
+  const TRACKS = [
+    { title: "Mountain Road", subtitle: "Ridge Runner, Original Score" },
+    { title: "Switchbacks", subtitle: "Ridge Runner, Original Score" },
+    { title: "Summit at Dusk", subtitle: "Ridge Runner, Original Score" },
+  ];
   return (
     <Page
       title="Glass"
@@ -425,6 +477,152 @@ export function GlassPage() {
             ]}
           />
         </GlassArt>
+      </Demo>
+      <Grid cols={2}>
+        <Demo title="GlassTabBar" meta="icons over labels; drag the thumb" flush>
+          <GlassArt a={1} b={2} className="m-4 flex h-56 flex-col items-center justify-end p-4">
+            <GlassTabBar
+              value={tab}
+              onChange={setTab}
+              tabs={[
+                { id: "home", label: "Home", icon: "home" },
+                { id: "library", label: "Library", icon: "library" },
+                { id: "friends", label: "Friends", icon: "users", badge: 3 },
+                { id: "store", label: "Store", icon: "store" },
+              ]}
+            />
+          </GlassArt>
+        </Demo>
+        <Demo title="GlassSpotlight" meta="search over everything; arrows and Enter" flush>
+          <GlassArt a={3} b={2} className="m-4 flex h-56 flex-col items-center justify-center gap-3 p-6">
+            <GlassButton icon="search" onClick={() => setSpotlight(true)}>
+              Search
+            </GlassButton>
+            <span className="text-caption font-medium text-foreground/80">{found}</span>
+            <GlassSpotlight
+              open={spotlight}
+              onOpenChange={setSpotlight}
+              placeholder="Search games, friends and settings"
+              onSelect={(item) => setFound(`Picked ${item.label}`)}
+              items={[
+                { id: "ridge", label: "Ridge Runner", icon: "gamepad", group: "Games", hint: "Installed" },
+                { id: "drift", label: "Drift Line", icon: "gamepad", group: "Games", hint: "Store" },
+                { id: "harbor", label: "Harbor Lights", icon: "gamepad", group: "Games", hint: "Installed" },
+                { id: "mara", label: "Mara", icon: "user", group: "Friends", hint: "Online" },
+                { id: "jun", label: "Jun", icon: "user", group: "Friends", hint: "In Ridge Runner" },
+                { id: "display", label: "Display and graphics", icon: "computer", group: "Settings", keywords: ["vsync", "resolution"] },
+                { id: "controls", label: "Controller", icon: "gamepad", group: "Settings", keywords: ["buttons", "input"] },
+                { id: "downloads", label: "Downloads", icon: "download", group: "Settings" },
+              ]}
+            />
+          </GlassArt>
+        </Demo>
+      </Grid>
+      <Demo title="GlassSidebar" meta="floats over the content, inset from the edge" flush>
+        <GlassArt a={4} b={1} className="m-4 flex h-96 gap-4 p-3">
+          <GlassSidebar
+            className="h-full"
+            value={place}
+            onChange={setPlace}
+            label="Library"
+            header={<div className="px-3 pt-2 pb-1 text-sm font-semibold">Library</div>}
+            sections={[
+              {
+                items: [
+                  { id: "recent", label: "Recently played", icon: "clock" },
+                  { id: "installed", label: "Installed", icon: "download", meta: 12 },
+                  { id: "favourites", label: "Favourites", icon: "heart", meta: 4 },
+                ],
+              },
+              {
+                title: "Collections",
+                items: [
+                  { id: "racing", label: "Racing", icon: "library", meta: 3 },
+                  { id: "coop", label: "Co-op", icon: "users", meta: 7 },
+                ],
+              },
+            ]}
+            footer={<GlassButton className="w-full" icon="add">New collection</GlassButton>}
+          />
+          <div className="flex flex-1 items-end p-4">
+            <GlassBadge icon="sparkle" variant="primary">
+              {place}
+            </GlassBadge>
+          </div>
+        </GlassArt>
+      </Demo>
+      <Grid cols={2}>
+        <Demo title="GlassNowPlaying" meta="cover, scrubber and transport" flush>
+          <GlassArt a={2} b={4} className="m-4 grid h-72 place-items-center p-6">
+            <GlassNowPlaying
+              cover={<GlassCover hue={track * 70} />}
+              title={TRACKS[track]!.title}
+              subtitle={TRACKS[track]!.subtitle}
+              position={position}
+              duration={214}
+              playing={listening}
+              onPlayingChange={setListening}
+              onSeek={setPosition}
+              onPrevious={() => {
+                setTrack((t) => (t + TRACKS.length - 1) % TRACKS.length);
+                setPosition(0);
+              }}
+              onNext={() => {
+                setTrack((t) => (t + 1) % TRACKS.length);
+                setPosition(0);
+              }}
+            />
+          </GlassArt>
+        </Demo>
+        <Demo title="GlassHud" meta="a level as it changes, then gone" flush>
+          <GlassArt a={5} b={4} className="relative m-4 grid h-72 place-items-center p-6">
+            <GlassHud visible={hudShown} icon="notification" value={level} label="Volume" />
+            <div className="absolute right-4 bottom-4 flex gap-2">
+              <GlassButton icon="minus" aria-label="Volume down" onClick={() => nudge(-10)} />
+              <GlassButton icon="add" aria-label="Volume up" onClick={() => nudge(10)} />
+            </div>
+          </GlassArt>
+        </Demo>
+      </Grid>
+      <Demo title="GlassCard" meta="a picture with a glass caption · GlassBadge on top" flush>
+        <div className="grid grid-cols-3 gap-4 p-4">
+          {[
+            { a: 1, b: 3, title: "Ridge Runner", subtitle: "Racing · 2 friends playing", badge: "New" },
+            { a: 4, b: 2, title: "Drift Line", subtitle: "Racing · Early access", badge: "4K" },
+            { a: 5, b: 1, title: "Harbor Lights", subtitle: "Puzzle · 12 h played", badge: "Live" },
+          ].map((game) => (
+            <GlassCard
+              key={game.title}
+              className="h-64"
+              media={<GlassArt a={game.a} b={game.b} className="rounded-none" />}
+              title={game.title}
+              subtitle={game.subtitle}
+              action={<GlassButton size="sm" variant="primary" icon="play" aria-label={`Play ${game.title}`} />}
+            >
+              <GlassBadge className="absolute top-3 left-3" variant={game.badge === "Live" ? "destructive" : "glass"}>
+                {game.badge}
+              </GlassBadge>
+            </GlassCard>
+          ))}
+        </div>
+      </Demo>
+      <Demo title="Textured glass" meta="ReededGlass · GlassBlock · FrostedGlass: the whole pane bends" flush props={["ReededGlass", "GlassBlock", "FrostedGlass"]}>
+        <GlassArt a={2} b={5} className="m-4 grid h-80 grid-cols-3 gap-4 p-4">
+          <ReededGlass pitch={reed} className="flex items-end justify-center p-3">
+            <GlassBadge>Reeded</GlassBadge>
+          </ReededGlass>
+          <GlassBlock className="flex items-end justify-center p-3">
+            <GlassBadge>Glass block</GlassBadge>
+          </GlassBlock>
+          <FrostedGlass className="flex items-end justify-center p-3">
+            <GlassBadge>Frosted</GlassBadge>
+          </FrostedGlass>
+        </GlassArt>
+        <div className="flex items-center gap-3 px-4 pb-4">
+          <span className="text-ui text-muted-foreground">Rib width</span>
+          <GlassSlider label="Rib width" className="w-48" min={6} max={32} step={1} value={[reed]} onValueChange={([next]) => setReed(next!)} />
+          <span className="text-ui text-muted-foreground tabular-nums">{reed}px</span>
+        </div>
       </Demo>
     </Page>
   );
