@@ -15,8 +15,6 @@ import {
   Segmented,
   SHIFT_KEY,
   SidebarNav,
-  StatusBar,
-  StatusItem,
   TitleBar,
   useCommandPaletteShortcut,
   useTheme,
@@ -34,17 +32,18 @@ import {
   CardTilt,
 } from "@nexis/design";
 import { APPS, type AppId } from "./apps";
+import { DocContext, type DocNav } from "./kit";
 import { ChartsPage } from "./pages/charts";
 import { ChromePage } from "./pages/chrome";
 import { ControlsPage } from "./pages/controls";
 import { DataPage } from "./pages/data";
 import { FeedbackPage } from "./pages/feedback";
 import { FormsPage } from "./pages/forms";
-import { GlassPage } from "./pages/glass";
 import { FoundationsPage } from "./pages/foundations";
 import { IconsPage } from "./pages/icons";
 import { LayoutPage } from "./pages/layout";
 import { CataloguePage } from "./pages/catalogue";
+import { GlassPage } from "./pages/glass";
 import { LauncherPage } from "./pages/launcher";
 import { RulesPage } from "./pages/rules";
 import { MotionPage } from "./pages/motion";
@@ -67,9 +66,9 @@ type PageId =
   | "layout"
   | "catalogue"
   | "launcher"
+  | "glass"
   | "rules"
   | "motion"
-  | "glass"
   | "chrome"
   | "icons"
   | `app-${AppId}`;
@@ -89,11 +88,20 @@ const PAGES: Record<Exclude<PageId, `app-${string}`>, { label: string; icon: Ico
   layout: { label: "Layout", icon: "grid", render: () => <LayoutPage /> },
   catalogue: { label: "Catalogue", icon: "store", render: () => <CataloguePage /> },
   launcher: { label: "Launcher", icon: "play", render: () => <LauncherPage /> },
+  glass: { label: "Glass", icon: "contrast", render: () => <GlassPage /> },
   motion: { label: "Motion", icon: "sparkle", render: () => <MotionPage /> },
-  glass: { label: "Glass", icon: "layers", render: () => <GlassPage /> },
   chrome: { label: "Window chrome", icon: "computer", render: () => <ChromePage /> },
   icons: { label: "Icons", icon: "star", render: () => <IconsPage /> },
 };
+
+type DocId = keyof typeof PAGES;
+
+// The sidebar's sections, in reading order; prev / next follow the same order.
+const SECTIONS: { title: string; ids: readonly DocId[] }[] = [
+  { title: "Design system", ids: ["overview", "rules", "foundations", "themes", "icons", "motion", "chrome"] },
+  { title: "Components", ids: ["controls", "forms", "overlays", "navigation", "data", "charts", "feedback", "layout", "catalogue", "launcher", "glass"] },
+];
+const DOC_ORDER = SECTIONS.flatMap((s) => s.ids.map((id) => ({ id, section: s.title })));
 
 function readRoute(): PageId {
   const h = location.hash.replace(/^#\/?/, "");
@@ -242,7 +250,18 @@ export function Gallery() {
   }
 
   const page = PAGES[route as keyof typeof PAGES];
-  const themeName = listBuiltinThemes().find((t) => t.id === theme.themeId)?.name ?? "Nexis Default";
+  const at = DOC_ORDER.findIndex((d) => d.id === route);
+  const link = (i: number) => {
+    const d = DOC_ORDER[i];
+    return d ? { id: d.id, label: PAGES[d.id].label } : undefined;
+  };
+  const nav: DocNav = {
+    route,
+    section: DOC_ORDER[at]?.section,
+    prev: link(at - 1),
+    next: link(at + 1),
+    go: (id) => go(id as PageId),
+  };
 
   return (
     <div data-app-shell className="flex h-full flex-col bg-background text-foreground"
@@ -257,17 +276,6 @@ export function Gallery() {
             Nexis Design <span className="text-muted-foreground">· {page.label}</span>
           </span>
         }
-        center={
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            className="flex h-7 w-full max-w-sm items-center gap-2 rounded-full bg-muted/70 px-3 text-ui text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <Icon name="search" size="xs" />
-            <span className="flex-1 text-left">Search components, themes, templates…</span>
-            <kbd className="font-mono text-micro">{fmtShortcut(MOD_KEY, SHIFT_KEY, "P")}</kbd>
-          </button>
-        }
         actions={
           <>
             <ThemePicker className="w-40" />
@@ -276,69 +284,59 @@ export function Gallery() {
         }
       />
       <div className="flex min-h-0 flex-1">
-        <SidebarNav
-          value={route}
-          onChange={go}
-          sections={[
-            {
-              title: "Design system",
-              items: (["overview", "rules", "foundations", "themes", "icons", "motion", "chrome"] as const).map((id) => ({
-                id,
-                label: PAGES[id].label,
-                icon: PAGES[id].icon,
-                meta: id === "themes" ? listBuiltinThemes().length : undefined,
-              })),
-            },
-            {
-              title: "Components",
-              items: (["controls", "forms", "overlays", "navigation", "data", "charts", "feedback", "layout", "catalogue", "launcher"] as const).map((id) => ({
-                id,
-                label: PAGES[id].label,
-                icon: PAGES[id].icon,
-              })),
-            },
-            {
-              title: "App templates",
-              items: (Object.keys(APPS) as AppId[]).map((id) => ({
-                id: `app-${id}` as PageId,
-                label: APPS[id].label,
-                icon: APPS[id].icon,
-              })),
-            },
-          ]}
-          footer={
-            <div className="flex items-center gap-2 px-2 py-1 text-caption text-muted-foreground">
-              <span className="font-mono">@nexis/design</span>
-              <span className="flex-1" />
-              <span className="font-mono">0.2.0</span>
-            </div>
-          }
-        />
-        <main data-gallery-scroll className="min-w-0 flex-1 overflow-y-auto nexis-scrollbar">
-          <div key={route} className="nexis-scene-enter">
-            {page.render()}
+        <aside className="m-2 mt-0 flex w-60 shrink-0 flex-col overflow-hidden rounded-2xl bg-sidebar ring-1 ring-foreground/6 dark:ring-foreground/10">
+          <div className="shrink-0 px-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="flex h-8 w-full items-center gap-2 rounded-[10px] bg-muted/70 px-2.5 text-body text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <Icon name="search" size="xs" />
+              <span className="flex-1 text-left">Search</span>
+              <kbd className="font-mono text-micro">{fmtShortcut(MOD_KEY, SHIFT_KEY, "P")}</kbd>
+            </button>
           </div>
+          <SidebarNav
+            label="Gallery"
+            className="min-h-0 w-full flex-1 bg-transparent"
+            value={route}
+            onChange={go}
+            sections={[
+              ...SECTIONS.map((s) => ({
+                title: s.title,
+                items: s.ids.map((id) => ({
+                  id: id as PageId,
+                  label: PAGES[id].label,
+                  icon: PAGES[id].icon,
+                  meta: id === "themes" ? listBuiltinThemes().length : undefined,
+                })),
+              })),
+              {
+                title: "App templates",
+                items: (Object.keys(APPS) as AppId[]).map((id) => ({
+                  id: `app-${id}` as PageId,
+                  label: APPS[id].label,
+                  icon: APPS[id].icon,
+                })),
+              },
+            ]}
+            footer={
+              <div className="flex items-center gap-2 px-2 py-1 text-caption text-muted-foreground">
+                <span className="font-mono">@nexis/design</span>
+                <span className="flex-1" />
+                <span className="tabular-nums">0.2.0</span>
+              </div>
+            }
+          />
+        </aside>
+        <main data-gallery-scroll className="min-w-0 flex-1 overflow-y-auto nexis-scrollbar">
+          <DocContext.Provider value={nav}>
+            <div key={route} className="nexis-scene-enter">
+              {page.render()}
+            </div>
+          </DocContext.Provider>
         </main>
       </div>
-      <StatusBar
-        left={
-          <>
-            <StatusItem icon="theme">{themeName}</StatusItem>
-            <StatusItem icon={theme.resolvedMode === "dark" ? "theme-dark" : "theme-light"}>
-              {theme.resolvedMode === "dark" ? "Dark" : "Light"}
-            </StatusItem>
-            {theme.highContrast && <StatusItem icon="contrast">High contrast</StatusItem>}
-          </>
-        }
-        right={
-          <>
-            <StatusItem icon="keyboard" onClick={() => setPaletteOpen(true)}>
-              {fmtShortcut(MOD_KEY, SHIFT_KEY, "P")} commands
-            </StatusItem>
-            <StatusItem>Tauri v2 · React 19 · Tailwind v4</StatusItem>
-          </>
-        }
-      />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />
     </div>
   );

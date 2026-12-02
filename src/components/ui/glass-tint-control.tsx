@@ -7,7 +7,7 @@
 
 import { cn } from "../../lib/utils";
 import { type GlassChrome, useTheme } from "../../theme/ThemeProvider";
-import { Glass } from "./glass";
+import { LiquidGlass } from "./liquid-glass";
 import { Segmented } from "./segmented";
 import { Slider } from "./slider";
 
@@ -52,7 +52,7 @@ export function GlassTintControl({ className, chrome = true }: { className?: str
             "repeating-linear-gradient(135deg, var(--terminal-ansi-magenta) 0 6px, var(--terminal-ansi-cyan) 6px 12px, var(--terminal-ansi-yellow) 12px 18px)",
         }}
       >
-        <Glass preset="regular" className="absolute inset-1 rounded-md" shadow={false} refraction={0} />
+        <LiquidGlass variant="regular" className="absolute inset-1 rounded-md" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Slider

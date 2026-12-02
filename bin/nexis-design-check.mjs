@@ -221,7 +221,7 @@ export async function check(root = process.cwd()) {
     if (!/<InterfaceSizeControl\b/.test(all))
       add("warn", srcDir, 0, "settings-interface-size", "R2.3", "Settings has no Interface size", "add <SettingRow label=\"Interface size\" align=\"stretch\"><InterfaceSizeControl /></SettingRow> under Appearance");
     if (!/<GlassTintControl\b/.test(all))
-      add("warn", srcDir, 0, "settings-glass", "R6.9", "Settings has no Glass setting", "add <SettingRow label=\"Glass\" align=\"stretch\"><GlassTintControl /></SettingRow> beside Interface size");
+      add("warn", srcDir, 0, "settings-glass", "R6.14", "Settings has no Glass setting", "add <SettingRow label=\"Glass\" align=\"stretch\"><GlassTintControl /></SettingRow> beside Interface size");
   }
   if (!/globals(\.ide)?\.css/.test(all) && ![...text].some(([f, s]) => f.endsWith(".css") && /@nexis\/design\/styles\/globals/.test(s)))
     add("error", srcDir, 0, "shell-styles", "AGENTS 1", "the design stylesheet is not imported", '@import "@nexis/design/styles/globals.css" in src/styles.css');

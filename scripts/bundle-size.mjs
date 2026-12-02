@@ -19,6 +19,7 @@ try {
     ["virtual list", "@nexis/design/ui/virtual-list", "VirtualList"],
   ];
   const sizes = [];
+  const kept = [];
   for (const [label, specifier, name] of entries) {
     const input = resolve(fixtures, "entry.mjs");
     await writeFile(input, `import { ${name} } from "${specifier}"; globalThis.fixture = ${name};\n`);
@@ -34,9 +35,15 @@ try {
       throw new Error(`Data components failed to tree-shake from ${label}`);
     }
     const bytes = chunks.reduce((sum, chunk) => sum + gzipSync(chunk.code).length, 0);
-    sizes.push(bytes);
+    // Compared minified, not gzipped: the same modules in a different order
+    // gzip a kilobyte or so apart, which is not code the root entry added.
+    sizes.push(chunks.reduce((sum, chunk) => sum + chunk.code.length, 0));
+    kept.push(new Set(modules.map((id) => id.replace(/^.*[\\/]node_modules[\\/]/, "").replace(/^.*[\\/]src[\\/]/, "src/"))));
     console.log(`${label.padEnd(22)} ${bytes.toLocaleString("en-US")} bytes gzip`);
   }
+  // The root entry must keep no module the direct entry doesn't, and add no more than 1 KiB.
+  const extra = [...kept[0]].filter((id) => !kept[1].has(id) && !/[\\/]\.bundle-size-|entry\.mjs$/.test(id));
+  if (extra.length) throw new Error(`Root button keeps modules the direct entry doesn't: ${extra.slice(0, 8).join(", ")}`);
   if (sizes[0] - sizes[1] > 1024) throw new Error("Root button adds over 1 KiB to the direct entry's bundle.");
 } finally {
   await rm(fixtures, { recursive: true, force: true });

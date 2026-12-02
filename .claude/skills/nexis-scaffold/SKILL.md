@@ -65,7 +65,7 @@ pnpm verify        # must be clean before you change anything
 
 ### Glass
 
-Decide window glass up front (docs/GLASS.md, RULES R6.9 and R6.10), the
+Decide window glass up front (docs/GLASS.md, RULES R6.9 to R6.14), the
 way you decide plugins:
 
 - **Media, launchers, players, galleries, showcase or onboarding apps:**
@@ -74,13 +74,13 @@ way you decide plugins:
 - **Dashboards:** off unless the user asks; then `--glass tinted`.
 - **Editors, IDEs, consoles, dense tables:** off. Don't ask.
 
-Then place surfaces by job, not taste: toolbars over scrolling content
-`regular`, a sidebar over a wallpaper `frosted`, floating controls over
-media `clear`, partitions `reeded` or `frost`, and at most one showpiece
-per screen (`iridescent`, `oil`, `prism`, `cathedral`, `block`, `dither`
-over art). Text goes on 15%+ tint or `legible`, never on a textured or
-prism pane. Keep knobs in `GLASS_GUIDE`'s good ranges, and check the app
-on macOS: refraction and bent textures are Windows (Chromium) extras.
+Then place glass by RULES R6.9: glass components only over imagery (a
+game, art, a hero, a canvas), the component named for each job in
+docs/GLASS.md, the ordinary components everywhere else. Text on `regular`
+glass only (R6.11), never glass on unrelated glass (R6.12), at most one
+showpiece a screen (textured glass, the dock, a now-playing bar; R6.13).
+Check the app on macOS: the bend is a Windows (Chromium) extra, and the
+surface must read without it (R6.14).
 
 ## Branding
 

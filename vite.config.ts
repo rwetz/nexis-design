@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { galleryProps } from "./gallery/props-plugin";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -13,7 +14,7 @@ export default defineConfig({
   // paths a consuming app gets from `nexis-design-assets`.
   publicDir: here("./assets"),
   base: "./",
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), galleryProps(here("."))],
   resolve: {
     // Templates import "@nexis/design" exactly as a real app would; here that
     // resolves to the source next door.

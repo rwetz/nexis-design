@@ -21,7 +21,7 @@ import {
   ActiveFilters, CardBadge, EMPTY_FILTERS, RangeInput, type Facet, FilterPanel, type FilterState, PriceTag, ProductCard, Shelf,
   SettingRow, SettingsGroup, SettingsPage, SettingsTree, settingsTreeNodes, type SettingsChapter, ThumbnailCard, ThumbnailGrid,
   CardTilt, CollectionCard, DonutChart, NexisMark, ProportionBar, SkeletonCard, SkeletonGroup, SkeletonRow, SkeletonText,
-  Glass, GlassTintControl, InterfaceSizeControl,
+  LiquidGlass, GlassToolbar, GlassToolbarButton, GlassButton, GlassContextMenu, GlassContextMenuTrigger, GlassContextMenuContent, GlassContextMenuItem, GlassTintControl, InterfaceSizeControl,
   CoverArt, HeroFact, MediaList, keyActions, type KeyBindings, KeybindTable, keyRemap, LaunchButton, MediaHero, PauseMenu,
 } from "../src";
 
@@ -80,9 +80,10 @@ export function Cheatsheet() {
       {/* Glass and the two settings every app has */}
       <SettingRow label="Interface size" align="stretch"><InterfaceSizeControl /></SettingRow>
       <SettingRow label="Glass" align="stretch"><GlassTintControl /></SettingRow>
-      <Glass preset="regular" className="flex items-center gap-2 rounded-full px-3 py-2">Toolbar</Glass>
-      <Glass as="button" preset="tinted" tone="primary" aria-label="Play" className="size-10 rounded-full"><Icon name="play" /></Glass>
-      <Glass preset="clear" refraction={1} dispersion={0.8} edge={16} fringe={0.4} className="rounded-3xl p-4">Hero</Glass>
+      <GlassToolbar aria-label="Edit"><GlassToolbarButton icon="brush" aria-label="Brush" active /></GlassToolbar>
+      <GlassButton variant="primary" icon="play" aria-label="Play" />
+      <GlassContextMenu><GlassContextMenuTrigger>Cover</GlassContextMenuTrigger><GlassContextMenuContent><GlassContextMenuItem icon="copy">Copy</GlassContextMenuItem></GlassContextMenuContent></GlassContextMenu>
+      <LiquidGlass variant="regular" className="rounded-3xl p-4">Caption over art</LiquidGlass>
 
       {/* Controls */}
       <Button variant="brand" size="sm" onClick={() => toast.success("Saved", { description: "2 changes" })}>Run</Button>

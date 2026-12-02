@@ -21,6 +21,51 @@ Every **Apps must** starts the same way: bump the pin, `pnpm install`, then
 delete `node_modules/.vite` (or run `pnpm dev --force` once) so Vite does not
 keep serving the old package (PITFALLS §17).
 
+## Unreleased (glass components)
+
+### Glass, rebuilt as components
+
+`<Glass>` and its presets are replaced by a liquid glass material
+(`LiquidGlass`, `useLiquidGlass`) and about forty components made of it,
+for surfaces that float over imagery: a game, art, a hero, a canvas. The
+backdrop bends at the rim through a ported model of a curved bezel
+(Glisse's optics, MIT), splits a little by colour and catches a painted rim
+light, all in the theme's colours. docs/GLASS.md, gallery page **Glass**.
+
+- **Components:** `GlassButton`, `GlassSegmented`, `GlassTabBar`,
+  `GlassSwitch`, `GlassSlider`, `GlassField`, `GlassToolbar` (+ `Button`,
+  `Separator`), `GlassCheckbox`, `GlassRadioGroup`, `GlassChip`,
+  `GlassStepper`, `GlassKnob`, `GlassContextMenu` (with quick actions),
+  `GlassDropdownMenu`, `GlassPopover`, `GlassTooltipContent`, `GlassDialog`,
+  `GlassSheetContent`, `GlassActionSheet`, `GlassNotification`, `GlassHud`,
+  `GlassProgress`, `GlassSpinner`, `GlassSidebar`, `GlassSpotlight`,
+  `GlassBreadcrumb`, `GlassPageControl`, `GlassAccordion`, `GlassDock`,
+  `GlassNowPlaying`, `GlassCard`, `GlassBadge`.
+- **Textured glass:** `ReededGlass`, `GlassBlock`, `FrostedGlass`
+  (`TexturedGlass`, `useTexturedGlass`), bending across the whole pane,
+  tuned against photographs of each.
+- **Rules:** R6.9 rewritten (glass goes over imagery, nowhere else, with a
+  table of which component for which place), R6.11 (text on glass), R6.12
+  (one layer of glass), R6.13 (one showpiece a screen), R6.14 (it must read
+  without the bend; nothing near glass blends, tripwired).
+- **Kept:** window glass (`glassChrome`, `GlassBackdrop`, `data-app-shell`,
+  `--glass`) and the Glass setting (`GlassTintControl`, `glassTint`). The
+  setting now pulls the glass components toward opaque too.
+- **Gone:** `Glass`, `GlassProps`, `GLASS_PRESETS`, `GLASS_PRESET_NAMES`,
+  `GLASS_GUIDE`, `resolveGlass`, `glassVars`, `glassToneColor`,
+  `glassToneForeground`, `glassRefractionSupported`, the `GlassTone`,
+  `GlassMaterial`, `GlassBlockPattern`, `GlassFilm` and `GlassRimStyle`
+  types, and the `.glass-surface` classes. `GlassTexture` is now the
+  texture of `TexturedGlass` (`reeded`, `block`, `frosted`).
+
+**Apps must** replace each `<Glass>` with the component for its job (RULES
+R6.9): a toolbar over art becomes `GlassToolbar`, a play button
+`GlassButton`, a pane with text `<LiquidGlass variant="regular">`, a
+decorative pane `ReededGlass`, `GlassBlock` or `FrostedGlass`. A `<Glass>`
+over plain chrome (a list, a form, settings) becomes the ordinary component,
+or goes. Drop any `.glass-surface` class. Window glass and the Glass setting
+need nothing.
+
 ## 0.5.0 · 2026-11-28
 
 ### Changes

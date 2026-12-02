@@ -263,6 +263,13 @@ describe("design rules", () => {
     expect(hits).toEqual([]);
   });
 
+  it("nothing near glass blends: it switches off the backdrop filter (RULES R6.14)", () => {
+    const glass = [...walk(join(ROOT, "src/components/ui")), ...walk(join(ROOT, "src/styles"), [".css"]), ...walk(join(ROOT, "src/lib"))].filter(
+      ([rel]) => /glass/.test(rel),
+    );
+    expect(offenders(glass, /mix-blend|mix-blend-mode|\bmix-blend-/, (_rel, line) => /^\s*(\/\/|\*|-)/.test(line))).toEqual([]);
+  });
+
   it("high-contrast tokens are declared on body, where they beat inline theme vars", () => {
     const css = readFileSync(join(ROOT, "src/styles/globals.css"), "utf8");
     expect(css).toMatch(/html\[data-contrast="high"\] body \{[^}]*--muted-foreground:/);
@@ -283,6 +290,15 @@ describe("design rules", () => {
       .map((f) => f.replace(/\.tsx$/, ""))
       .filter((m) => !index.includes(`./components/ui/${m}"`));
     expect(missing).toEqual([]);
+  });
+
+  it("the woven heptagram is drawn at 20px or more (RULES R17.5)", () => {
+    // Below lg its weave closes into a blur; the line form, "nexis", is the
+    // small one. No size means sm (14), so a bare use is caught too.
+    const BIG = /\bsize=(?:["'](?:lg|xl)["']|\{(?:[2-9]\d|\d{3,})\})/;
+    expect(
+      offenders(EVERYTHING, /name=["']nexis-woven["']/, (_rel, line) => /^\s*(\/\/|\*)/.test(line) || BIG.test(line)),
+    ).toEqual([]);
   });
 
   it("every template opens a command palette and draws a title bar", () => {

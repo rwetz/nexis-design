@@ -35,8 +35,8 @@ Anything else: [docs/BACKEND.md](docs/BACKEND.md) §3.
 the shell a translucent sheet over the theme's backdrop, overlays real
 glass. Media, launchers, galleries and showcase apps may want it (ask);
 dashboards don't unless asked; editors, consoles and dense tables never.
-Which glass goes where, and the good range of every knob:
-[docs/GLASS.md](docs/GLASS.md), RULES R6.9 and R6.10.
+Which glass component goes where (only over imagery):
+[docs/GLASS.md](docs/GLASS.md), RULES R6.9 to R6.14.
 
 `new-app.sh` writes a complete Tauri v2 project: `package.json` (the package
 pinned by git rev + exactly its peers), the no-flash `index.html`, `main.tsx`
@@ -324,9 +324,9 @@ export default function App() {
   <SettingRow label="Interface size" align="stretch"><InterfaceSizeControl /></SettingRow>   // every app (RULES R2.3)
   <SettingRow label="Glass" align="stretch"><GlassTintControl /></SettingRow>               // every app (RULES R6.9)
 </SettingsGroup></SettingsPage></SettingsLayout>
-<Glass preset="regular" className="flex items-center gap-2 rounded-full px-3 py-2">…</Glass>   // docs/GLASS.md
-<Glass as="button" preset="tinted" tone="primary" aria-label="Play" className="size-10 rounded-full">…</Glass>
-<Glass preset="clear" refraction={1} dispersion={0.8} edge={16} fringe={0.4} className="rounded-3xl p-4">…</Glass>
+<GlassToolbar aria-label="Edit"><GlassToolbarButton icon="brush" aria-label="Brush" active /></GlassToolbar>   // only over art, media, a canvas (RULES R6.9)
+<GlassButton variant="primary" icon="play" aria-label="Play" />   <GlassContextMenu>…</GlassContextMenu>   <GlassDock items={…} />
+<LiquidGlass variant="regular" className="rounded-3xl p-4">…</LiquidGlass>   // a surface of your own; text wants regular (docs/GLASS.md)
 <PanelSection title="Layers" actions={<Button variant="ghost" size="icon-sm" …/>}>…</PanelSection>
 <ControlRow label="Line weight" edited={v !== def} onReset={reset} value={v}><Slider …/></ControlRow>
 <ThumbnailGrid min="9rem" maxColumns={6}><ThumbnailCard image={url} title="Stencil" meta="Print" selected /></ThumbnailGrid>
@@ -411,7 +411,8 @@ const columns: Column<Row, "name" | "rps">[] = [
 <ProportionBar label="Storage" parts={parts} highlight={0} legend={false} />
 <SkeletonGroup label="Loading services"><SkeletonRow /><SkeletonText lines={3} /><SkeletonCard aspect="portrait" /></SkeletonGroup>
 <CardTilt foil? enter? />   // once, near the root, in a browsing app (RULES R8.3); then <ProductCard tilt foil? media? aspect={1.5} …/>, <Shelf enter>, <CollectionCard name count covers tone? />
-<NexisMark className="size-[18px]" />   // the heptagram in currentColor (RULES §17)
+<NexisMark className="size-[18px]" />   // the heptagram in currentColor (RULES §17): title bar, About, splash
+<Icon name="nexis" />   <Icon name="nexis-woven" size="lg|xl" />   // the mark among icons; woven only at 20px+ and only meaning Nexis (R17.5)
 
 // Failure and loading
 <DataBoundary state={state} onRetry={reload} noun="issues" empty={<Empty>…one action…</Empty>}>{(rows) => <DataTable … />}</DataBoundary>

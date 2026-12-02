@@ -23,8 +23,7 @@ shared version yet.
 | `Checkbox` (+ indeterminate), `RadioGroup`, `Switch` | Nexis | the switch thumb squishes while held |
 | `Slider` | Nexis | single or range; `thumbLabel` names the thumb, `valueText` speaks the value |
 | `InterfaceSizeControl` | new | Settings' Interface size: Auto / Fixed, one slider that reads the scale on screen, Auto's tick, reset (RULES R2.3) |
-| `GlassTintControl` | new | Settings' Glass: clear to fully tinted, with a live swatch (RULES R6.9) |
-| `Glass` | new | liquid glass: twelve presets, any theme tone, edge blur, fringe, film, refraction (docs/GLASS.md) |
+| `GlassTintControl` | new | Settings' Glass: window glass, and clear to fully tinted for every glass surface, with a live swatch (RULES R6.14) |
 | `Badge` | Nexis + tones | adds `brand success warning info` tones that follow the theme |
 | `StatusDot` | new | `tone`, `live` (caret blink) |
 | `Kbd`, `KbdGroup`, `KbdHint` | Nexis | key chips; hint fades in where relevant |
@@ -36,6 +35,26 @@ shared version yet.
 | `ErrorBoundary` | new | a render error becomes a message and Try again, not a blank window; `resetKey` retries on navigation |
 | `DataBoundary`, `SkeletonRows` | new | RULES R7.3 in one component: loading skeleton, error Alert with Retry, empty state with its action, or the data. Pairs with `useLoad` |
 | `useLoad` | new | the `loading / error / ready` status behind RULES R7.3, with `reload` and stale-answer protection |
+
+### Glass
+
+Only over imagery: a game, art, a hero, a canvas (RULES R6.9 to R6.14,
+docs/GLASS.md). Every one is new, on the liquid glass in `lib/liquid-glass`.
+
+| Component | Notes |
+|---|---|
+| `LiquidGlass`, `useLiquidGlass`, `glassClasses`, `usePressLight` | the material: `default` (controls), `regular` (text), `clear` (over pictures) |
+| `GlassButton`, `GlassSegmented`, `GlassTabBar`, `GlassSwitch`, `GlassSlider`, `GlassField` | controls; the slider's thumb swells into a lens while held |
+| `GlassToolbar`, `GlassToolbarButton`, `GlassToolbarSeparator` | tools over a canvas or a game |
+| `GlassCheckbox`, `GlassRadioGroup`, `GlassChip`, `GlassStepper`, `GlassKnob` | choices and levels; the knob drags, scrolls and takes the arrow keys |
+| `GlassContextMenu` (+ `QuickActions`, `QuickAction`, `Item`, `CheckboxItem`, `Sub`, `Label`, `Separator`) | right-click menus with a row of quick actions on top |
+| `GlassDropdownMenu`, `GlassPopover`, `GlassTooltipContent` | menus and popovers from glass controls |
+| `GlassDialog`, `GlassSheetContent`, `GlassActionSheet` | blocking surfaces over a game or art |
+| `GlassNotification`, `GlassHud`, `GlassProgress`, `GlassSpinner` | news, levels and progress |
+| `GlassSidebar`, `GlassSpotlight`, `GlassBreadcrumb`, `GlassPageControl`, `GlassAccordion` | getting around and showing more |
+| `GlassDock`, `GlassNowPlaying`, `GlassCard`, `GlassBadge` | launchers, a player, picture cards |
+| `ReededGlass`, `GlassBlock`, `FrostedGlass` (`TexturedGlass`, `useTexturedGlass`) | architectural glass that bends across the whole pane; decoration only |
+| `GlassBackdrop` | what window glass sits on (RULES R6.10) |
 
 ### Forms
 

@@ -478,8 +478,8 @@ coloured bar.
 **R6.4 No rainbow, no gradients on UI.** Text and icons are one flat token
 colour. No per-category colours, no hover gradients, no aurora borders in
 chrome. `rainbowAccent`, `RainbowDefs` and `AuroraBorder` are gone from the
-package (Nexis keeps its own copy). Tripwired. Glass film is a material on a
-showpiece surface, not a colour on text: R6.9.
+package (Nexis keeps its own copy). Tripwired. Glass is a material for surfaces over
+imagery, not a colour on text: R6.9 to R6.14.
 
 **R6.5 Status is a tone.** `success` / `warning` / `destructive` / `info`
 mean status and nothing else. An "edited" marker is a neutral dot
@@ -510,31 +510,62 @@ comment. The `ColorPicker`'s fields are the exception: they draw sRGB's own
 HSV space. Masks are alpha only and need no method. Tripwired for the
 stylesheets.
 
-**R6.9 Glass is a material, not a colour.** A surface that floats over
-content (a toolbar over scrolling content, a sidebar over a wallpaper, a
-player bar, a palette) may be `<Glass>` (docs/GLASS.md). Everyday chrome
-uses `clear`, `regular` or `frosted`, tinted with a theme token or one of
-the theme's six hues, never a raw colour. The film, iris, the film or theme
-rim, the fringe and the showpiece materials (`iridescent`, `oil`, `prism`,
-`cathedral`, `block`) are for one surface on a screen (a hero, a launcher
-card, a now-playing bar), not for every panel: R6.4 still holds for text
-and icons on glass, which stay one flat token. Text sits on glass with 15%
-tint or more, or `legible`; never on `prism`, `ripple`, `hammered`,
-`block` or `dither` directly. Knobs stay in `GLASS_GUIDE`'s good ranges
-unless the surface is a showpiece. The user's **Glass** setting
-(`<GlassTintControl />`, beside Interface size) holds window glass and the
-tint of every glass surface; reduced transparency, high contrast and Linux
-take it to opaque on their own. Glass layers never use `mix-blend-mode`: a
-blending sibling switches off every backdrop filter on the surface in
-Chromium. Design for WebKit (macOS): refraction, dispersion and bent
-textures are Chromium extras, and the surface must read without them.
+**R6.9 Glass goes over imagery, nowhere else.** A glass component is for
+something that floats over a picture, a video, a running game, a canvas or a
+hero: art with something in it to bend. Over plain app chrome (a list, a
+table, a form, settings, a dialog over a document) glass has nothing behind
+it and reads as a grey box, so the ordinary component does the job; window
+glass (R6.10) is how a whole app goes glass. docs/GLASS.md has the
+component for each job. Look.
+
+| Where it floats | Use | Never |
+|---|---|---|
+| Actions and tools over art, media, a game or a canvas | `GlassButton`, `GlassToolbar`, `GlassSegmented`, `GlassSlider`, `GlassSwitch` | the ordinary `Button` or `Toolbar` with a translucent class |
+| A menu, popover or tooltip opened from a glass control, or by right-clicking art | `GlassContextMenu`, `GlassDropdownMenu`, `GlassPopover`, `GlassTooltipContent` | a glass menu from an ordinary control |
+| A dialog or sheet over a game, a player or art | `GlassDialog`, `GlassSheetContent`, `GlassActionSheet` | a glass dialog over a document or a table |
+| News over a running thing | `GlassNotification`, `GlassHud` | `toast` over a full-screen game |
+| A library, store or launcher's art | `GlassCard` + `GlassBadge`, `GlassDock`, `GlassNowPlaying` | glass on every card in a grid of rows |
+| Navigation over a hero or a canvas | `GlassSidebar`, `GlassTabBar`, `GlassBreadcrumb`, `GlassPageControl` | the app's own navigation (`SidebarNav`, `GlidingTabs`) |
+| Decoration over art: a partition, a privacy pane | `ReededGlass`, `GlassBlock`, `FrostedGlass` | under text, or over flat colour |
+| Editors, consoles, IDEs, dashboards, data-dense tables | the ordinary components | any glass component |
 
 **R6.10 Window glass.** The whole window as glass is `glassChrome`
 (docs/GLASS.md): the shell's root carries `data-app-shell` and renders
-`<GlassBackdrop />`; nothing else changes in the app. Media, launchers,
-galleries and showcase apps may scaffold with `--glass regular` or
-`frosted`; dashboards stay `off` unless asked; editors, consoles and dense
-tables stay `off`. The shell never takes a `backdrop-filter`.
+`<GlassBackdrop />`; nothing else changes in the app (the ordinary menus,
+dialogs and sheets turn to glass on their own, and stay the ordinary
+components). Media, launchers, galleries and showcase apps may scaffold with
+`--glass regular` or `frosted`; dashboards stay `off` unless asked;
+editors, consoles and dense tables stay `off`. The shell never takes a
+`backdrop-filter`.
+
+**R6.11 Text on glass.** Text beyond a label of a word or two sits on
+`regular` glass (a panel, a menu, a caption strip), never on `default` or
+`clear`, and never on textured glass: put a `regular` pane or a
+`GlassBadge` on top. Text and icons on glass stay one flat token (R6.4); a
+selected item is `--glass-selection`, the neutral selection (R6.3). Look.
+
+**R6.12 One layer of glass.** Glass never sits on unrelated glass. What
+belongs to a glass surface may sit on it (a toolbar's buttons, a badge on a
+card, a menu opened from a glass control), but a glass panel on a glass
+panel, or a glass control in a glass dialog's body, is one layer too many:
+the inner one has nothing to bend but frost. Look.
+
+**R6.13 One showpiece a screen.** Textured glass, the dock and a now-playing
+bar are showpieces: at most one on a screen, so the eye has one place to
+land (P3). Everyday glass (buttons, toolbars, menus, captions) has no
+limit beyond R6.9. Look.
+
+**R6.14 Glass must read without the bend.** The bend, its dispersion and
+textured glass's bend are Chromium extras (WebView2 on Windows). On macOS,
+on Linux, in high contrast and under reduced transparency the surface is a
+frosted (or nearly opaque) pane with its rim, and it must still read: never
+use the bend to say anything (a state, a selection). Colours come from the
+`--glass` tokens (R6.1), and nothing near glass uses `mix-blend-mode`: a
+blending sibling switches off every backdrop filter on the surface in
+Chromium. Tripwired for the package (the blend). The user's **Glass** setting
+(`<GlassTintControl />`, beside Interface size, every app) holds window
+glass and pulls every glass surface toward opaque; the components follow
+it on their own.
 
 ---
 
@@ -865,6 +896,33 @@ See [BRANDING.md](BRANDING.md) for directions and product references.
 art. The launcher keeps the heptagram for apps presented as part of the
 Nexis family. Keep product identity and family affiliation visible in About
 and the README.
+
+**R17.5 Which heptagram.** Four forms of one mark, chosen by where it sits:
+
+| Form | Where | Size |
+|---|---|---|
+| `NexisMark` | The title bar's brand slot, About, a splash: the mark as the app's signature | 18 px in chrome; larger on its own |
+| `<Icon name="nexis" />` | Among other icons: a menu item ("About Nexis"), a palette command, a nav or settings row about the family, a status item, a "Part of Nexis" line | Any step, `xs` to `xl`, sized and weighted like its row (R7.2, R7.5) |
+| `<Icon name="nexis-woven" />` | Where the mark has room and is the subject: an empty state, the header of an About panel, an onboarding or welcome card | `lg` (20) and up, never smaller |
+| The tile (`assets/brand`) | The launcher icon, platform exports, the README banner (R17.2) | Its own sizes |
+
+- **It means Nexis, nothing else.** Never a stand-in for "star",
+  "favourite", "magic", "AI", a rating, a bullet or a loading indicator.
+  Those ideas have their own names.
+- **Once per region.** The title bar's `NexisMark` is the view's mark; a
+  second heptagram beside it, or one per row of a list, turns a signature
+  into wallpaper.
+- **The woven form needs 20 px.** Below that its gaps close into a blur and
+  it reads as a smudged `nexis`. Tripwired.
+- **Weights follow the row.** Regular rests, bold beside `font-medium`
+  text, `active` fills. Thin, light and duotone only at `xl` and up, where
+  the difference shows.
+- **Colour follows R17.1.** `currentColor` like the icons around it;
+  `text-brand` only where the mark itself is the subject, never to make a
+  row stand out.
+- **An app with its own identity** (R17.4) uses it only where it speaks of
+  the family: About, the README, a "Part of Nexis" line. Its own chrome
+  carries its own mark.
 
 ---
 
