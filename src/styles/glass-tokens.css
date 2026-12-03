@@ -1,0 +1,81 @@
+/* The liquid-glass tokens, on their own so an app with a theme engine of its
+ * own can import just these (RULES R6.15, the theme bridge):
+ *
+ *   @import "@nexis/design/styles/glass-tokens.css";
+ *
+ * They derive from --popover and --foreground only, so any shadcn-shaped
+ * theme drives them. globals.css imports this file; an app on the package's
+ * ThemeProvider needs nothing else. */
+
+/* ── Liquid glass ─────────────────────────────────────────────────────────────
+ * The material behind LiquidGlass and the Glass* controls (lib/liquid-glass.ts
+ * draws their bend and rim light). Every colour comes from the active theme:
+ * the fill is the popover mixed toward the foreground (a smoky tone of the
+ * theme's own hue), lines and selections are the foreground, and the light
+ * (rim, press glow, switch thumb) is the theme's lightest colour. Strengths
+ * follow Glisse's (MIT), which follow iOS 26. */
+:root {
+  /* The glass's light: the popover in light mode, the foreground in dark. */
+  --glass-light: var(--popover);
+  /* Smoky in light mode too: darker than the page, so the glass reads as a
+   * material over bright backdrops instead of a white wash. */
+  --glass-base: color-mix(in oklab, color-mix(in oklab, var(--popover) 58%, var(--foreground)) 42%, transparent);
+  --glass-active-base: color-mix(in oklab, color-mix(in oklab, var(--popover) 66%, var(--foreground)) 55%, transparent);
+  --glass-clear-base: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --glass-clear-active-base: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --glass-edge: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --glass-drop: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --glass-selection: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --glass-rim-shine: 0.3;
+}
+.dark {
+  --glass-light: var(--foreground);
+  --glass-base: color-mix(in oklab, color-mix(in oklab, var(--popover) 78%, var(--foreground)) 62%, transparent);
+  --glass-active-base: color-mix(in oklab, color-mix(in oklab, var(--popover) 66%, var(--foreground)) 62%, transparent);
+  --glass-clear-base: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --glass-clear-active-base: color-mix(in oklab, var(--foreground) 24%, transparent);
+  --glass-edge: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --glass-drop: transparent;
+  --glass-selection: color-mix(in oklab, var(--foreground) 14.5%, transparent);
+  --glass-rim-shine: 0.13;
+}
+
+/* The fills as used: the user's Glass setting (--glass-user-tint, glass.css)
+ * pulls each toward the opaque popover. */
+:root,
+.dark {
+  --glass: color-mix(in oklab, var(--popover) calc(var(--glass-user-tint, 0) * 100%), var(--glass-base));
+  --glass-active: color-mix(in oklab, var(--popover) calc(var(--glass-user-tint, 0) * 100%), var(--glass-active-base));
+  --glass-clear: color-mix(in oklab, var(--popover) calc(var(--glass-user-tint, 0) * 100%), var(--glass-clear-base));
+  --glass-clear-active: color-mix(in oklab, var(--popover) calc(var(--glass-user-tint, 0) * 100%), var(--glass-clear-active-base));
+}
+
+/* Pressed glass lights up under the pointer (usePressLight sets --glass-x/y). */
+[data-glass-press]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 180px at var(--glass-x, 50%) var(--glass-y, 50%) in oklch,
+    color-mix(in oklab, var(--glass-light) 20%, transparent),
+    color-mix(in oklab, var(--glass-light) 7%, transparent) 55%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 220ms ease-in-out;
+}
+[data-glass-press][data-pressed]::after {
+  opacity: 1;
+  transition-duration: 0s;
+}
+html[data-contrast="high"] [data-glass-press]::after {
+  display: none;
+}
+
+/* GlassProgress with no value: a third of the track sweeping across. */
+@keyframes nexis-glass-sweep {
+  from { translate: -100% 0; }
+  to { translate: 300% 0; }
+}

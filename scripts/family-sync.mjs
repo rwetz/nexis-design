@@ -8,7 +8,8 @@
 // everywhere"). For each app in scripts/family.json it clones the repo,
 // points @nexis/design at `github:rwetz/nexis-design#semver:^<release>`,
 // refreshes the lockfile, and opens a PR whose body is the CHANGES.md entries
-// the app has not had yet, with their **Apps must** lines as a checklist.
+// the app has not had yet, with their **Apps must** lines as a checklist and
+// their **Apps adopt** lines with the app's own call sites (RULES R6.16).
 // It never merges. Uses your `gh` login; no tokens to set up.
 //
 //   pnpm family-sync                    # every app, latest tag
@@ -20,6 +21,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { adoptionItems } from "./adoption.mjs";
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -133,6 +135,7 @@ for (const app of apps) {
 
     const missed = missedChanges(oldRev);
     const todo = checklist(missed.text);
+    const adopt = adoptionItems(missed.text, dir);
     const from = oldRev ? `\`${oldRev.slice(0, 7)}\`` : `\`${oldSpec}\``;
     let body = [
       `Moves \`@nexis/design\` from ${from} to the **${tag}** range: \`${spec}\`.`,
@@ -143,6 +146,10 @@ for (const app of apps) {
       "",
       todo.length ? `### Apps must (${todo.length})\n\n${todo.join("\n")}` : "### Apps must\n\nNothing beyond the reinstall.",
       "",
+      adopt.length
+        ? `### Apps adopt\n\nWhat this release gives the app a component for, and where the app still builds it by hand (RULES R6.16). Replace each call site, or tick it with the reason it stays.\n\n${adopt.join("\n")}`
+        : "### Apps adopt\n\nNothing new to adopt.",
+      "",
       `<details><summary>CHANGES.md entries this app ${missed.exact ? "has not had" : "may not have had (old pin unknown, so all of them)"}</summary>\n\n${missed.text.trim()}\n\n</details>`,
       "",
       `Opened by \`pnpm family-sync\` in rwetz/nexis-design. [Compare](https://github.com/rwetz/nexis-design/compare/${oldRev ?? "main"}...${tag})`,
@@ -150,7 +157,7 @@ for (const app of apps) {
     if (body.length > 60000) body = `${body.slice(0, 60000)}\n\n…(truncated; see docs/CHANGES.md)`;
 
     if (dry) {
-      say("would open PR", `${from} -> ${tag}, ${todo.length} Apps must`);
+      say("would open PR", `${from} -> ${tag}, ${todo.length} Apps must, ${adopt.filter((l) => l.startsWith("  - [ ]")).length} call sites to adopt`);
       continue;
     }
 

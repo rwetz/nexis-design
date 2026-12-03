@@ -21,6 +21,78 @@ Every **Apps must** starts the same way: bump the pin, `pnpm install`, then
 delete `node_modules/.vite` (or run `pnpm dev --force` once) so Vite does not
 keep serving the old package (PITFALLS §17).
 
+The other half is **Apps adopt** (RULES R6.16): **Apps must** is what breaks
+if an app ignores it; **Apps adopt** is what the app goes without. Each one
+names the component, the job, and `find:` patterns (regular expressions in
+backticks) for the hand-rolled version. `pnpm family-sync` lists each app's
+matching call sites in its bump PR, and `pnpm adoption <path-to-app>` prints
+them for a local checkout. Write one whenever a new component supersedes
+something apps build themselves, and backfill it when an app is found
+without one (0.6.0's glass shipped with none, and Nexis took the release
+without a single glass control).
+
+## Unreleased
+
+### Glass reaches apps with a scene behind them, and releases list what to adopt
+
+0.6.0's glass components reached no app: R6.9 kept glass off IDEs and
+editors, Nexis's theme engine emitted none of the `--glass*` tokens, and the
+bump PR listed only what had been removed. Three changes close that.
+
+- **R6.9: a scene behind the chrome counts as imagery.** An app that draws a
+  picture, an animated background or a backdrop behind its panes takes glass
+  on its chrome (tab strips, mode switches, toolbars, pane controls and their
+  menus); what the user reads or types stays on a `regular` pane or the
+  opaque card. R6.10 follows: editors and consoles stay `off` unless they
+  draw a scene of their own.
+- **R6.15, the theme bridge, and `styles/glass-tokens.css`.** The liquid
+  glass tokens moved out of `globals.css` into their own sheet (still
+  imported by `globals.css`, so nothing changes for apps on the package's
+  `ThemeProvider`). An app with a theme engine of its own imports it, drives
+  `--glass-user-tint` from its own setting, and tests that the tokens
+  resolve.
+- **R6.16, Apps adopt.** `CHANGES.md` entries carry **Apps adopt**
+  paragraphs with `find:` patterns; `pnpm family-sync` puts each app's call
+  sites in the bump PR, and the new `pnpm adoption <path-to-app>` prints
+  them locally.
+
+**Apps must**, if the app runs a theme engine of its own instead of the
+package's `ThemeProvider`: import `@nexis/design/styles/glass-tokens.css`
+after its own theme variables, set `--glass-user-tint` from its Glass
+setting, and add the token test of R6.15. Apps on the package's
+`ThemeProvider` need nothing.
+
+**Apps adopt** `GlassSegmented` (a few views or modes) and `GlassTabBar`
+(icons over labels, or counts) for a mode switch or tab strip that sits over
+a scene (R6.9); the ordinary control stays where there is no scene behind
+it. find: `<GlidingTabs\b` find: `<Segmented(Control)?\b` find:
+`role="tablist"`
+
+**Apps adopt** `LiquidGlass variant="regular"` (or `useLiquidGlass` on an
+element of the app's own) for a hand-rolled frosted pane over a scene: a
+translucent fill with a `backdrop-filter` gets the bend, the rim light, the
+Glass setting and the fallbacks of R6.14 for free. find: `backdrop-blur`
+find: `backdrop-filter`
+
+**Apps adopt** `GlassDropdownMenu` and `GlassContextMenu` for a menu opened
+from a glass control, or by right-clicking the scene (R6.9's table); a menu
+from an ordinary control stays ordinary. find: `<DropdownMenuContent\b`
+find: `<ContextMenuContent\b`
+
+**Apps adopt** `GlassToolbar` with `GlassToolbarButton` for tools over a
+canvas, a game or a scene. find: `role="toolbar"`
+
+**Apps adopt** `GlassSwitch` and `GlassSlider` for a switch or slider on a
+pane that sits over a scene (settings over a backdrop, a player's volume);
+in an opaque form they stay `Switch` and `Slider`. find: `<Switch\b` find:
+`<Slider\b`
+
+**Apps adopt** a heart `GlassButton` (`icon="heart"`, the icon set's
+"favourite"; `star` is a rating) for marking an item a favourite over art or
+a scene, and a **Favourites** entry in `GlassSidebar` or `GlassTabBar` to get
+back to them. find: `aria-label=["'{][^"']*[Ff]avou?rite` find:
+`name="star"`
+
 ## 0.6.0 · 2026-12-02
 
 ### Glass components

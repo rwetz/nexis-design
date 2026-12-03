@@ -518,6 +518,18 @@ it and reads as a grey box, so the ordinary component does the job; window
 glass (R6.10) is how a whole app goes glass. docs/GLASS.md has the
 component for each job. Look.
 
+**A scene behind the chrome counts as imagery.** An app that draws a
+picture, an animated background or a backdrop behind its own panes (Nexis's
+app background, any app with window glass on) has something to bend
+everywhere its chrome lets that scene through. There, the chrome's controls
+are glass: tab strips, segmented controls, toolbars, the switches and
+sliders on a pane that sits over the scene, and the menus opened from them.
+What the user reads or types in stays still: a terminal, an editor, a log, a
+table or a long form sits on a `regular` pane (R6.11) or on the opaque card,
+never on `default` or `clear` glass. The test is the backdrop, not the kind
+of app: an IDE with a scene behind it takes glass chrome; a dashboard on a
+flat page does not.
+
 | Where it floats | Use | Never |
 |---|---|---|
 | Actions and tools over art, media, a game or a canvas | `GlassButton`, `GlassToolbar`, `GlassSegmented`, `GlassSlider`, `GlassSwitch` | the ordinary `Button` or `Toolbar` with a translucent class |
@@ -527,7 +539,9 @@ component for each job. Look.
 | A library, store or launcher's art | `GlassCard` + `GlassBadge`, `GlassDock`, `GlassNowPlaying` | glass on every card in a grid of rows |
 | Navigation over a hero or a canvas | `GlassSidebar`, `GlassTabBar`, `GlassBreadcrumb`, `GlassPageControl` | the app's own navigation (`SidebarNav`, `GlidingTabs`) |
 | Decoration over art: a partition, a privacy pane | `ReededGlass`, `GlassBlock`, `FrostedGlass` | under text, or over flat colour |
-| Editors, consoles, IDEs, dashboards, data-dense tables | the ordinary components | any glass component |
+| The chrome of an app with a scene behind it: tab strips, mode switches, toolbars, pane controls, their menus | `GlassTabBar`, `GlassSegmented`, `GlassToolbar`, `GlassSwitch`, `GlassSlider`, `GlassDropdownMenu`, `GlassContextMenu` | an ordinary control with a translucent class over the scene |
+| What the user reads or types, in an app with a scene behind it | a `regular` pane (`LiquidGlass variant="regular"`) or the opaque card | `default` or `clear` glass under text |
+| Editors, consoles, IDEs, dashboards, data-dense tables with no scene behind them | the ordinary components | any glass component |
 
 **R6.10 Window glass.** The whole window as glass is `glassChrome`
 (docs/GLASS.md): the shell's root carries `data-app-shell` and renders
@@ -535,7 +549,9 @@ component for each job. Look.
 dialogs and sheets turn to glass on their own, and stay the ordinary
 components). Media, launchers, galleries and showcase apps may scaffold with
 `--glass regular` or `frosted`; dashboards stay `off` unless asked;
-editors, consoles and dense tables stay `off`. The shell never takes a
+editors, consoles and dense tables stay `off` unless the app draws a scene
+of its own behind them (R6.9), and then their text still sits on a
+`regular` pane or the opaque card. The shell never takes a
 `backdrop-filter`.
 
 **R6.11 Text on glass.** Text beyond a label of a word or two sits on
@@ -566,6 +582,32 @@ Chromium. Tripwired for the package (the blend). The user's **Glass** setting
 (`<GlassTintControl />`, beside Interface size, every app) holds window
 glass and pulls every glass surface toward opaque; the components follow
 it on their own.
+
+**R6.15 The theme bridge.** An app that runs a theme engine of its own
+instead of the package's `ThemeProvider` (Nexis does) still emits every
+token the package's components read, or those components paint with
+undefined colours and nobody notices until a release ships without them.
+It imports the package's token sheets rather than copying them:
+`@nexis/design/styles/glass-tokens.css` for the glass material (it derives
+from `--popover` and `--foreground` only, so any shadcn-shaped theme drives
+it). It drives `--glass-user-tint` from its own Glass setting. And it has a
+test that renders a glass component under its own theme and fails if a
+`--glass*` token the component reads resolves to nothing. Components that
+read the package's `useTheme()` (`GlassBackdrop`, `GlassTintControl`) are
+the app's own job there: it keeps its own backdrop and setting.
+
+**R6.16 A release is adopted, not just installed.** Taking a release that
+breaks nothing is not the same as having it. Every CHANGES.md entry that
+adds a component which supersedes something apps build by hand carries an
+**Apps adopt** paragraph: which component, for which job, and one or more
+`find:` patterns (a regular expression in backticks) that match the
+hand-rolled version in an app's source. `pnpm family-sync` greps each app
+for them and puts the call sites in the bump PR as a checklist under
+**Apps adopt**; `pnpm adoption <path-to-app>` prints the same list for a
+local checkout. A bump PR is done when every **Apps must** is done and every
+**Apps adopt** call site is either replaced or ticked with a reason it
+stays (R6.9 decides which). An app's agent reads the list before it calls
+the bump finished.
 
 ---
 
