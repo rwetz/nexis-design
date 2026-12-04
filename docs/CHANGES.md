@@ -31,7 +31,9 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
-## Unreleased
+## 0.7.0 · 2026-12-04
+
+### Changes
 
 ### The ordinary components follow the user's Glass setting
 
