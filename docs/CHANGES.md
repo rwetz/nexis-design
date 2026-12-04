@@ -33,6 +33,33 @@ without a single glass control).
 
 ## Unreleased
 
+### The ordinary components follow the user's Glass setting
+
+R6.17: with window glass on, `Button`, `Switch`, `Checkbox`, `Slider`, the
+dropdown and context menus, `PopoverContent`, `TooltipContent`,
+`DialogContent`, `AlertDialogContent` and `SheetContent` (right or bottom)
+render as liquid glass; off, they are what they were. The body of a glass
+dialog, sheet or popover stays ordinary (R6.12) and its footer stays glass;
+`DataTable`, `Calendar`, `ColorPicker`, `KeybindTable` and `InputGroup`
+keep their controls ordinary. New: `GlassScope` (`glass={false}` keeps a
+region ordinary, `glass` turns it on over a scene of the app's own) and
+`useGlassFollow()`. Outside a `ThemeProvider` the components read
+`data-glass-chrome` on `<html>`. Nothing changes with window glass off.
+
+**Apps must**, if the app has window glass on or offers it: wrap what the
+user reads or types at length (an editor, a terminal, a log, a long form) in
+`<GlassScope glass={false}>`. If it runs a theme engine of its own, set
+`data-glass-chrome` on `<html>` from its Glass setting.
+
+**Apps adopt** the ordinary component in place of a glass twin picked by
+hand for the same job, so the user's Off turns it off: `Button` for
+`GlassButton`, `Switch`, `Checkbox`, `Slider`, `DropdownMenu`,
+`ContextMenu`, `Popover`, `TooltipContent`, `Dialog`, `Sheet`. The twins
+with no ordinary component (dock, now playing, HUD, card, spotlight,
+textures) stay. find: `<Glass(Button|Switch|Checkbox|Slider)` find:
+`<Glass(DropdownMenu|ContextMenu|Popover|Dialog|Sheet)Content` find:
+`<GlassTooltipContent`
+
 ### Glass reaches apps with a scene behind them, and releases list what to adopt
 
 0.6.0's glass components reached no app: R6.9 kept glass off IDEs and
@@ -74,22 +101,12 @@ translucent fill with a `backdrop-filter` gets the bend, the rim light, the
 Glass setting and the fallbacks of R6.14 for free. find: `backdrop-blur`
 find: `backdrop-filter`
 
-**Apps adopt** `GlassDropdownMenu` and `GlassContextMenu` for a menu opened
-from a glass control, or by right-clicking the scene (R6.9's table); a menu
-from an ordinary control stays ordinary. find: `<DropdownMenuContent\b`
-find: `<ContextMenuContent\b`
-
 **Apps adopt** `GlassToolbar` with `GlassToolbarButton` for tools over a
 canvas, a game or a scene. find: `role="toolbar"`
 
-**Apps adopt** `GlassSwitch` and `GlassSlider` for a switch or slider on a
-pane that sits over a scene (settings over a backdrop, a player's volume);
-in an opaque form they stay `Switch` and `Slider`. find: `<Switch\b` find:
-`<Slider\b`
-
-**Apps adopt** a heart `GlassButton` (`icon="heart"`, the icon set's
-"favourite"; `star` is a rating) for marking an item a favourite over art or
-a scene, and a **Favourites** entry in `GlassSidebar` or `GlassTabBar` to get
+**Apps adopt** a heart `Button` (`<Icon name="heart" />`, the icon set's
+"favourite"; `star` is a rating; glass when the user has glass on) for
+marking an item a favourite over art or a scene, and a **Favourites** entry in `GlassSidebar` or `GlassTabBar` to get
 back to them. find: `aria-label=["'{][^"']*[Ff]avou?rite` find:
 `name="star"`
 

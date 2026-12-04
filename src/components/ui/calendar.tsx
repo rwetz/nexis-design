@@ -32,6 +32,7 @@ import {
   WEEKDAY_SHORT,
 } from "../../lib/date";
 import { cn } from "../../lib/utils";
+import { GlassScope } from "./glass-follow";
 import { Button } from "./button";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -52,7 +53,7 @@ type CalendarProps = {
   className?: string;
 };
 
-export function Calendar({
+function CalendarBody({
   selected,
   range,
   onSelect,
@@ -265,5 +266,14 @@ export function DateRangePicker({
         />
       </PopoverContent>
     </Popover>
+  );
+}
+
+// Dense content: its controls stay ordinary under window glass (RULES R6.17).
+export function Calendar(props: CalendarProps) {
+  return (
+    <GlassScope glass={false}>
+      <CalendarBody {...props} />
+    </GlassScope>
   );
 }

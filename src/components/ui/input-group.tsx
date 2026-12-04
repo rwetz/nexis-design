@@ -8,12 +8,15 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
+import { GlassScope } from "./glass-follow"
 import { Button } from "./button"
 import { Input } from "./input"
 import { Textarea } from "./textarea"
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+  // A field's own buttons stay ordinary under window glass (RULES R6.17).
   return (
+    <GlassScope glass={false}>
     <div
       data-slot="input-group"
       role="group"
@@ -23,6 +26,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       )}
       {...props}
     />
+    </GlassScope>
   )
 }
 

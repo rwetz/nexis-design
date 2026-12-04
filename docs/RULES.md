@@ -479,7 +479,7 @@ coloured bar.
 colour. No per-category colours, no hover gradients, no aurora borders in
 chrome. `rainbowAccent`, `RainbowDefs` and `AuroraBorder` are gone from the
 package (Nexis keeps its own copy). Tripwired. Glass is a material for surfaces over
-imagery, not a colour on text: R6.9 to R6.14.
+imagery, not a colour on text: R6.9 to R6.14, R6.17.
 
 **R6.5 Status is a tone.** `success` / `warning` / `destructive` / `info`
 mean status and nothing else. An "edited" marker is a neutral dot
@@ -543,11 +543,16 @@ flat page does not.
 | What the user reads or types, in an app with a scene behind it | a `regular` pane (`LiquidGlass variant="regular"`) or the opaque card | `default` or `clear` glass under text |
 | Editors, consoles, IDEs, dashboards, data-dense tables with no scene behind them | the ordinary components | any glass component |
 
+Where this table names the twin of a component that follows the user's
+setting (`GlassButton`, `GlassSwitch`, `GlassCheckbox`, `GlassSlider`, the
+glass menus, popover, tooltip, dialog and sheet), write the ordinary
+component: with glass on it renders as that twin (R6.17). Over imagery in an
+app with window glass off, wrap it in `<GlassScope glass>`.
+
 **R6.10 Window glass.** The whole window as glass is `glassChrome`
 (docs/GLASS.md): the shell's root carries `data-app-shell` and renders
-`<GlassBackdrop />`; nothing else changes in the app (the ordinary menus,
-dialogs and sheets turn to glass on their own, and stay the ordinary
-components). Media, launchers, galleries and showcase apps may scaffold with
+`<GlassBackdrop />`. Nothing else changes in the app: the ordinary
+components turn to liquid glass on their own while it is on (R6.17). Media, launchers, galleries and showcase apps may scaffold with
 `--glass regular` or `frosted`; dashboards stay `off` unless asked;
 editors, consoles and dense tables stay `off` unless the app draws a scene
 of its own behind them (R6.9), and then their text still sits on a
@@ -608,6 +613,46 @@ local checkout. A bump PR is done when every **Apps must** is done and every
 **Apps adopt** call site is either replaced or ticked with a reason it
 stays (R6.9 decides which). An app's agent reads the list before it calls
 the bump finished.
+
+**R6.17 Glass is the user's choice, and the components follow it.** The
+user's **Glass** setting (window glass, R6.10) decides whether an app is
+glass. With it on, the ordinary components render as liquid glass on their
+own; with it off, they are the ordinary components. An app writes `Button`
+or `Slider` once and never picks the glass twin for a job the ordinary
+component does, or the user's Off stops meaning off. What follows:
+
+| Component | With window glass on |
+|---|---|
+| `Button` | a glass button; `default` and `brand` tint the glass with their colour, `destructive` with red, the quiet variants let the backdrop through; `link` stays text |
+| `Switch`, `Checkbox`, `Slider` | a glass track or box, and a thumb that turns to a lens while held |
+| `DropdownMenuContent`, `DropdownMenuSubContent`, `ContextMenuContent`, `ContextMenuSubContent` | a glass menu; the items keep their markup and take the glass selection |
+| `PopoverContent`, `TooltipContent` | a glass popover, a glass tooltip |
+| `DialogContent`, `AlertDialogContent`, `SheetContent` (right or bottom) | a glass dialog or sheet with a light scrim; a top or left sheet stays the frosted one |
+
+Three things stay ordinary, and the package handles them for you:
+
+- **One layer of glass (R6.12).** The body of a glass dialog, sheet or
+  popover is ordinary; its footer (`DialogFooter`, `AlertDialogFooter`,
+  `SheetFooter`) belongs to it and stays glass.
+- **Dense content.** `DataTable`, `Calendar`, `ColorPicker`, `KeybindTable`
+  and an `InputGroup`'s own buttons keep their controls ordinary.
+- **No setting, no glass.** With window glass off, nothing turns glass.
+
+What the app does:
+
+- **Mark what the user reads or types at length.** An editor, a terminal, a
+  log or a long form sits in `<GlassScope glass={false}>`, on a `regular`
+  pane or the opaque card (R6.11).
+- **A scene of its own, without window glass.** An app that draws a scene
+  behind its chrome (R6.9) wraps that chrome in `<GlassScope glass>`.
+- **The twins are for what has no ordinary component.** `GlassDock`,
+  `GlassNowPlaying`, `GlassHud`, `GlassCard`, `GlassSpotlight`, textured
+  glass and the rest of docs/GLASS.md are still picked by hand, over imagery
+  only (R6.9). Never fake glass with a translucent class on an ordinary
+  component.
+- **A theme engine of its own (R6.15)** sets `data-glass-chrome` on `<html>`
+  from its Glass setting (`off` or absent is off); the components read it
+  when there is no `ThemeProvider`. Tripwired (`glass-follow.test.tsx`).
 
 ---
 

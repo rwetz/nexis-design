@@ -24,6 +24,7 @@ shared version yet.
 | `Slider` | Nexis | single or range; `thumbLabel` names the thumb, `valueText` speaks the value |
 | `InterfaceSizeControl` | new | Settings' Interface size: Auto / Fixed, one slider that reads the scale on screen, Auto's tick, reset (RULES R2.3) |
 | `GlassTintControl` | new | Settings' Glass: window glass, and clear to fully tinted for every glass surface, with a live swatch (RULES R6.14) |
+| `GlassScope` | new | Keeps a region ordinary under window glass (`glass={false}`), or turns glass on over a scene of the app's own (`glass`); `useGlassFollow()` reads it (RULES R6.17) |
 | `Badge` | Nexis + tones | adds `brand success warning info` tones that follow the theme |
 | `StatusDot` | new | `tone`, `live` (caret blink) |
 | `Kbd`, `KbdGroup`, `KbdHint` | Nexis | key chips; hint fades in where relevant |

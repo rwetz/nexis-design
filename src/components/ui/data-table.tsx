@@ -24,6 +24,7 @@ import * as React from "react";
 import { Icon } from "../../icon/icon";
 import { nextSort, type SortState, sortRows } from "../../lib/sort";
 import { cn } from "../../lib/utils";
+import { GlassScope } from "./glass-follow";
 import { Checkbox } from "./checkbox";
 
 export type Column<T, K extends string = string> = {
@@ -61,7 +62,7 @@ type DataTableProps<T, K extends string> = {
   label?: string;
 };
 
-export function DataTable<T, K extends string>({
+function DataTableBody<T, K extends string>({
   columns,
   rows,
   rowKey,
@@ -283,5 +284,14 @@ export function DataTable<T, K extends string>({
         </tbody>
       </table>
     </div>
+  );
+}
+
+// Dense content: its controls stay ordinary under window glass (RULES R6.17).
+export function DataTable<T, K extends string>(props: DataTableProps<T, K>) {
+  return (
+    <GlassScope glass={false}>
+      <DataTableBody {...props} />
+    </GlassScope>
   );
 }
