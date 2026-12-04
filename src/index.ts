@@ -99,6 +99,7 @@ export * from "./components/ui/sidebar-nav";
 export * from "./components/ui/skeleton";
 export * from "./components/ui/slider";
 export * from "./components/ui/glass-backdrop";
+export * from "./components/ui/glass-follow";
 export * from "./components/ui/glass-tint-control";
 export * from "./components/ui/interface-size-control";
 export * from "./components/ui/sonner";

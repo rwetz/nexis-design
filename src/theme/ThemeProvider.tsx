@@ -538,6 +538,11 @@ export function ThemeProvider({
   );
 }
 
+/** Window glass from the nearest `ThemeProvider`, or undefined outside one (an app with its own engine). */
+export function useGlassChromeSetting(): GlassChrome | undefined {
+  return useContext(ThemeProviderContext)?.glassChrome;
+}
+
 export function useTheme(): ThemeProviderState {
   const ctx = useContext(ThemeProviderContext);
   if (!ctx) throw new Error("useTheme must be used within a <ThemeProvider>");

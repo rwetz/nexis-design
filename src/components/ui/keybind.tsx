@@ -21,6 +21,7 @@
 import * as React from "react";
 import { Icon } from "../../icon/icon";
 import { cn } from "../../lib/utils";
+import { GlassScope } from "./glass-follow";
 import { Button } from "./button";
 import { Kbd } from "./kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
@@ -144,7 +145,7 @@ export function KeyCapture({
   );
 }
 
-export function KeybindTable({
+function KeybindTableBody({
   actions,
   bindings,
   onChange,
@@ -248,5 +249,14 @@ export function KeybindTable({
         </Button>
       </div>
     </div>
+  );
+}
+
+// Dense content: its controls stay ordinary under window glass (RULES R6.17).
+export function KeybindTable(props: React.ComponentProps<typeof KeybindTableBody>) {
+  return (
+    <GlassScope glass={false}>
+      <KeybindTableBody {...props} />
+    </GlassScope>
   );
 }

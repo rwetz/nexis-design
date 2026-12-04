@@ -21,6 +21,95 @@ Every **Apps must** starts the same way: bump the pin, `pnpm install`, then
 delete `node_modules/.vite` (or run `pnpm dev --force` once) so Vite does not
 keep serving the old package (PITFALLS §17).
 
+The other half is **Apps adopt** (RULES R6.16): **Apps must** is what breaks
+if an app ignores it; **Apps adopt** is what the app goes without. Each one
+names the component, the job, and `find:` patterns (regular expressions in
+backticks) for the hand-rolled version. `pnpm family-sync` lists each app's
+matching call sites in its bump PR, and `pnpm adoption <path-to-app>` prints
+them for a local checkout. Write one whenever a new component supersedes
+something apps build themselves, and backfill it when an app is found
+without one (0.6.0's glass shipped with none, and Nexis took the release
+without a single glass control).
+
+## Unreleased
+
+### The ordinary components follow the user's Glass setting
+
+R6.17: with window glass on, `Button`, `Switch`, `Checkbox`, `Slider`, the
+dropdown and context menus, `PopoverContent`, `TooltipContent`,
+`DialogContent`, `AlertDialogContent` and `SheetContent` (right or bottom)
+render as liquid glass; off, they are what they were. The body of a glass
+dialog, sheet or popover stays ordinary (R6.12) and its footer stays glass;
+`DataTable`, `Calendar`, `ColorPicker`, `KeybindTable` and `InputGroup`
+keep their controls ordinary. New: `GlassScope` (`glass={false}` keeps a
+region ordinary, `glass` turns it on over a scene of the app's own) and
+`useGlassFollow()`. Outside a `ThemeProvider` the components read
+`data-glass-chrome` on `<html>`. Nothing changes with window glass off.
+
+**Apps must**, if the app has window glass on or offers it: wrap what the
+user reads or types at length (an editor, a terminal, a log, a long form) in
+`<GlassScope glass={false}>`. If it runs a theme engine of its own, set
+`data-glass-chrome` on `<html>` from its Glass setting.
+
+**Apps adopt** the ordinary component in place of a glass twin picked by
+hand for the same job, so the user's Off turns it off: `Button` for
+`GlassButton`, `Switch`, `Checkbox`, `Slider`, `DropdownMenu`,
+`ContextMenu`, `Popover`, `TooltipContent`, `Dialog`, `Sheet`. The twins
+with no ordinary component (dock, now playing, HUD, card, spotlight,
+textures) stay. find: `<Glass(Button|Switch|Checkbox|Slider)` find:
+`<Glass(DropdownMenu|ContextMenu|Popover|Dialog|Sheet)Content` find:
+`<GlassTooltipContent`
+
+### Glass reaches apps with a scene behind them, and releases list what to adopt
+
+0.6.0's glass components reached no app: R6.9 kept glass off IDEs and
+editors, Nexis's theme engine emitted none of the `--glass*` tokens, and the
+bump PR listed only what had been removed. Three changes close that.
+
+- **R6.9: a scene behind the chrome counts as imagery.** An app that draws a
+  picture, an animated background or a backdrop behind its panes takes glass
+  on its chrome (tab strips, mode switches, toolbars, pane controls and their
+  menus); what the user reads or types stays on a `regular` pane or the
+  opaque card. R6.10 follows: editors and consoles stay `off` unless they
+  draw a scene of their own.
+- **R6.15, the theme bridge, and `styles/glass-tokens.css`.** The liquid
+  glass tokens moved out of `globals.css` into their own sheet (still
+  imported by `globals.css`, so nothing changes for apps on the package's
+  `ThemeProvider`). An app with a theme engine of its own imports it, drives
+  `--glass-user-tint` from its own setting, and tests that the tokens
+  resolve.
+- **R6.16, Apps adopt.** `CHANGES.md` entries carry **Apps adopt**
+  paragraphs with `find:` patterns; `pnpm family-sync` puts each app's call
+  sites in the bump PR, and the new `pnpm adoption <path-to-app>` prints
+  them locally.
+
+**Apps must**, if the app runs a theme engine of its own instead of the
+package's `ThemeProvider`: import `@nexis/design/styles/glass-tokens.css`
+after its own theme variables, set `--glass-user-tint` from its Glass
+setting, and add the token test of R6.15. Apps on the package's
+`ThemeProvider` need nothing.
+
+**Apps adopt** `GlassSegmented` (a few views or modes) and `GlassTabBar`
+(icons over labels, or counts) for a mode switch or tab strip that sits over
+a scene (R6.9); the ordinary control stays where there is no scene behind
+it. find: `<GlidingTabs\b` find: `<Segmented(Control)?\b` find:
+`role="tablist"`
+
+**Apps adopt** `LiquidGlass variant="regular"` (or `useLiquidGlass` on an
+element of the app's own) for a hand-rolled frosted pane over a scene: a
+translucent fill with a `backdrop-filter` gets the bend, the rim light, the
+Glass setting and the fallbacks of R6.14 for free. find: `backdrop-blur`
+find: `backdrop-filter`
+
+**Apps adopt** `GlassToolbar` with `GlassToolbarButton` for tools over a
+canvas, a game or a scene. find: `role="toolbar"`
+
+**Apps adopt** a heart `Button` (`<Icon name="heart" />`, the icon set's
+"favourite"; `star` is a rating; glass when the user has glass on) for
+marking an item a favourite over art or a scene, and a **Favourites** entry in `GlassSidebar` or `GlassTabBar` to get
+back to them. find: `aria-label=["'{][^"']*[Ff]avou?rite` find:
+`name="star"`
+
 ## 0.6.0 · 2026-12-02
 
 ### Glass components

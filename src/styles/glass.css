@@ -161,3 +161,28 @@ html[data-contrast="high"][data-glass-chrome] :is([data-slot="popover-content"],
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* The ordinary menu items inside a glass menu (RULES R6.17): the glass
+ * selection instead of the accent, as the glass menus' own items. */
+[data-slot="glass-panel"] :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="context-menu-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    [data-slot="context-menu-sub-trigger"]
+  ):is(:focus, [data-highlighted], [data-state="open"]):not([data-variant="destructive"]) {
+  background-color: var(--glass-selection);
+  color: var(--foreground);
+}
+[data-slot="glass-panel"] :is([data-slot="dropdown-menu-item"], [data-slot="context-menu-item"])[data-variant="destructive"]:is(:focus, [data-highlighted]) {
+  background-color: color-mix(in oklab, var(--destructive) 15%, transparent);
+}
+[data-slot="glass-panel"] :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"], [data-slot="context-menu-sub-trigger"]):is(:focus, [data-highlighted]) * {
+  color: inherit;
+}
+[data-slot="glass-panel"] :is([data-slot="dropdown-menu-separator"], [data-slot="context-menu-separator"]) {
+  background-color: var(--glass-edge);
+}

@@ -13,6 +13,7 @@
 import * as React from "react";
 import { Icon } from "../../icon/icon";
 import { cn } from "../../lib/utils";
+import { GlassScope } from "./glass-follow";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
@@ -75,7 +76,7 @@ function useDrag(on: (x: number, y: number) => void) {
   };
 }
 
-export function ColorPicker({
+function ColorPickerBody({
   id,
   label,
   value,
@@ -235,5 +236,14 @@ export function ColorPicker({
       </Popover>
       {showValue && <span className="font-mono text-caption text-muted-foreground uppercase">{value.slice(1)}</span>}
     </div>
+  );
+}
+
+// Dense content: its controls stay ordinary under window glass (RULES R6.17).
+export function ColorPicker(props: React.ComponentProps<typeof ColorPickerBody>) {
+  return (
+    <GlassScope glass={false}>
+      <ColorPickerBody {...props} />
+    </GlassScope>
   );
 }

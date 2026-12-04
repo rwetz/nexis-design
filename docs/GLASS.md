@@ -81,9 +81,18 @@ The whole window as glass: `useTheme().glassChrome` is `off`, `clear`,
 `regular`, `frosted` or `tinted`. On, the shell (the template's root,
 marked `data-app-shell`) becomes a translucent sheet over
 `<GlassBackdrop>`; the title bar, sidebar and status bar join that sheet
-with lit hairlines; and the ordinary menus, popovers, selects, dialogs and
-sheets become blurred glass over the content. Cards stay solid, so data
-reads as it did. Every template carries `data-app-shell` and a
+with lit hairlines; and the ordinary components turn to liquid glass on
+their own (RULES R6.17): `Button`, `Switch`, `Checkbox`, `Slider`, the
+dropdown and context menus, popovers, tooltips, dialogs and sheets. A select
+or a hover card, which has no liquid twin, frosts. Cards stay solid, so data
+reads as it did.
+
+The user decides: with window glass off, every one of them is ordinary
+again. `<GlassScope glass={false}>` keeps a region ordinary while glass is on
+(an editor, a log, a long form); `<GlassScope glass>` turns it on over a
+scene the app draws itself. The body of a glass dialog, sheet or popover is
+ordinary (one layer of glass), its footer glass; `DataTable`, `Calendar`,
+`ColorPicker`, `KeybindTable` and `InputGroup` keep their controls ordinary. Every template carries `data-app-shell` and a
 `<GlassBackdrop />` (drawn only while window glass is on).
 
 - **Scaffold with it on:** `scripts/new-app.sh nexis-<thing> <template>

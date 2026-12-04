@@ -8,6 +8,8 @@
 
 import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
+import { useGlassFollow } from "./glass-follow"
+import { GlassTooltipContent } from "./glass-menus"
 
 import { cn } from "../../lib/utils"
 
@@ -42,6 +44,13 @@ function TooltipContent({
   children,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  // With window glass on, a glass tooltip (RULES R6.17).
+  if (useGlassFollow())
+    return (
+      <GlassTooltipContent sideOffset={sideOffset || 6} className={className} {...props}>
+        {children}
+      </GlassTooltipContent>
+    )
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content

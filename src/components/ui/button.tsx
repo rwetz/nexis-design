@@ -10,6 +10,8 @@ import { Slot } from "radix-ui"
 
 import { cn } from "../../lib/utils"
 import { IconWeightProvider } from "../../icon/icon"
+import { useGlassFollow } from "./glass-follow"
+import { glassClasses, useLiquidGlass, usePressLight } from "./liquid-glass"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-4xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -65,25 +67,56 @@ const buttonVariants = cva(
   }
 )
 
+// With the user's window glass on, a button is liquid glass (RULES R6.17):
+// filled variants tint the glass, the quiet ones let the backdrop through.
+const GLASS_TINT = {
+  default: "bg-[color-mix(in_oklab,var(--primary)_86%,transparent)] text-primary-foreground",
+  brand: "bg-[color-mix(in_oklab,var(--brand)_86%,transparent)] text-brand-foreground",
+  destructive: "bg-[color-mix(in_oklab,var(--destructive)_86%,transparent)] text-(--glass-light)",
+} as const
+
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
+  // A link is text, not a surface.
+  const glass = useGlassFollow() && variant !== "link"
+  const own = React.useRef<HTMLButtonElement>(null)
+  React.useImperativeHandle(ref, () => own.current as HTMLButtonElement, [])
+  useLiquidGlass(own, { disabled: !glass })
+  const press = usePressLight<HTMLButtonElement>()
+  const tint = variant && variant in GLASS_TINT ? GLASS_TINT[variant as keyof typeof GLASS_TINT] : null
 
   return (
     <Comp
+      ref={own}
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-glass={glass ? "" : undefined}
+      className={
+        glass
+          ? cn(
+              buttonVariants({ variant: null, size }),
+              glassClasses("default"),
+              "text-foreground transition-[scale,background-color] duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] active:not-aria-[haspopup]:translate-y-0 motion-reduce:transition-none",
+              tint ?? "hover:bg-(--glass-selection) aria-expanded:bg-(--glass-selection)",
+              !tint && press.pressed && "bg-(--glass-active)",
+              press.pressed && "scale-[1.06]",
+              className
+            )
+          : cn(buttonVariants({ variant, size, className }))
+      }
+      {...(glass ? press.props : {})}
       {...props}
     >
       {asChild ? children : <IconWeightProvider weight="bold">{children}</IconWeightProvider>}

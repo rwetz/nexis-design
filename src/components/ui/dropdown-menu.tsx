@@ -7,6 +7,8 @@ import { Icon, IconWeightProvider } from "../../icon/icon";
 
 import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
+import { useGlassFollow } from "./glass-follow"
+import { GlassDropdownMenuContent, GlassPanel } from "./glass-menus"
 
 import { cn } from "../../lib/utils"
 
@@ -42,6 +44,14 @@ function DropdownMenuContent({
   children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  // With window glass on, the glass menu (RULES R6.17); the items are the
+  // ordinary ones, highlighted with the glass selection (glass.css).
+  if (useGlassFollow())
+    return (
+      <GlassDropdownMenuContent align={align} sideOffset={sideOffset} className={cn("min-w-48", className)} {...props}>
+        {children}
+      </GlassDropdownMenuContent>
+    )
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -247,6 +257,18 @@ function DropdownMenuSubContent({
   children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  if (useGlassFollow())
+    return (
+      <DropdownMenuPrimitive.SubContent
+        data-slot="glass-dropdown-menu-sub-content"
+        className="z-50 origin-(--radix-dropdown-menu-content-transform-origin) outline-none animate-in zoom-in-95 duration-150 ease-(--ease-enter)"
+        {...props}
+      >
+        <GlassPanel className={cn("max-h-(--radix-dropdown-menu-content-available-height) min-w-36 overflow-x-hidden overflow-y-auto rounded-3xl p-1.5", className)}>
+          <IconWeightProvider weight="bold">{children}</IconWeightProvider>
+        </GlassPanel>
+      </DropdownMenuPrimitive.SubContent>
+    )
   return (
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"

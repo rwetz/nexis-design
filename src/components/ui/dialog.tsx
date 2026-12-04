@@ -7,6 +7,8 @@ import { Icon } from "../../icon/icon";
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
+import { GlassBelongs, GlassBody, useGlassFollow } from "./glass-follow"
+import { GlassDialogContent } from "./glass-surfaces"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
@@ -59,6 +61,24 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  // With window glass on, the glass dialog (RULES R6.17); what sits in its
+  // body stays ordinary (R6.12), its footer belongs to it.
+  if (useGlassFollow())
+    return (
+      <GlassDialogContent className={cn("relative", className)} {...props}>
+        <GlassBody>{children}</GlassBody>
+        {showCloseButton && (
+          <GlassBelongs>
+            <DialogPrimitive.Close data-slot="dialog-close" asChild>
+              <Button variant="ghost" className="absolute top-4 right-4" size="icon-sm">
+                <Icon name="close" size="sm" />
+                <span className="sr-only">Close</span>
+              </Button>
+            </DialogPrimitive.Close>
+          </GlassBelongs>
+        )}
+      </GlassDialogContent>
+    )
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -108,6 +128,7 @@ function DialogFooter({
   showCloseButton?: boolean
 }) {
   return (
+    <GlassBelongs>
     <div
       data-slot="dialog-footer"
       className={cn(
@@ -123,6 +144,7 @@ function DialogFooter({
         </DialogPrimitive.Close>
       )}
     </div>
+    </GlassBelongs>
   )
 }
 

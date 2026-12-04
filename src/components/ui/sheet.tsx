@@ -7,6 +7,8 @@ import { Icon } from "../../icon/icon";
 
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "radix-ui"
+import { GlassBelongs, GlassBody, useGlassFollow } from "./glass-follow"
+import { GlassSheetContent } from "./glass-surfaces"
 
 import { cn, focusSurfaceOnOpen } from "../../lib/utils"
 import { Button } from "./button"
@@ -60,6 +62,23 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const glass = useGlassFollow()
+  if (glass && (side === "right" || side === "bottom"))
+    return (
+      <GlassSheetContent side={side} className={cn("relative", className)} onOpenAutoFocus={focusSurfaceOnOpen(onOpenAutoFocus)} {...props}>
+        <GlassBody>{children}</GlassBody>
+        {showCloseButton && (
+          <GlassBelongs>
+            <SheetPrimitive.Close data-slot="sheet-close" asChild>
+              <Button variant="ghost" className="absolute top-4 right-4" size="icon-sm">
+                <Icon name="close" size="sm" />
+                <span className="sr-only">Close</span>
+              </Button>
+            </SheetPrimitive.Close>
+          </GlassBelongs>
+        )}
+      </GlassSheetContent>
+    )
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -103,11 +122,13 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-6", className)}
-      {...props}
-    />
+    <GlassBelongs>
+      <div
+        data-slot="sheet-footer"
+        className={cn("mt-auto flex flex-col gap-2 p-6", className)}
+        {...props}
+      />
+    </GlassBelongs>
   )
 }
 

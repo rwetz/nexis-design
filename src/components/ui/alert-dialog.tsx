@@ -6,6 +6,8 @@
 
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
+import { GlassBelongs, GlassBody, useGlassFollow } from "./glass-follow"
+import { GlassPanel } from "./glass-menus"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
@@ -55,6 +57,29 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
 }) {
+  // With window glass on, a glass panel (RULES R6.17); its body stays ordinary
+  // (R6.12), its footer belongs to it.
+  if (useGlassFollow()) {
+    const { children, ...rest } = props
+    return (
+      <AlertDialogPortal>
+        <AlertDialogPrimitive.Overlay
+          data-slot="glass-alert-dialog-overlay"
+          className="fixed inset-0 z-50 bg-black/25 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+        />
+        <AlertDialogPrimitive.Content
+          data-slot="glass-alert-dialog-content"
+          data-size={size}
+          className="group/alert-dialog-content fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 outline-none animate-in zoom-in-90 duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-md"
+          {...rest}
+        >
+          <GlassPanel className={cn("grid max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto rounded-4xl p-6", className)}>
+            <GlassBody>{children}</GlassBody>
+          </GlassPanel>
+        </AlertDialogPrimitive.Content>
+      </AlertDialogPortal>
+    )
+  }
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -92,6 +117,7 @@ function AlertDialogFooter({
   ...props
 }: React.ComponentProps<"div">) {
   return (
+    <GlassBelongs>
     <div
       data-slot="alert-dialog-footer"
       className={cn(
@@ -100,6 +126,7 @@ function AlertDialogFooter({
       )}
       {...props}
     />
+    </GlassBelongs>
   )
 }
 

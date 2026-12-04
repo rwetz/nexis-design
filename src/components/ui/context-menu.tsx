@@ -7,6 +7,8 @@ import { Icon, IconWeightProvider } from "../../icon/icon";
 
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
+import { useGlassFollow } from "./glass-follow"
+import { GlassContextMenuContent, GlassContextMenuSubContent } from "./glass-menus"
 
 import { cn } from "../../lib/utils"
 
@@ -69,6 +71,14 @@ function ContextMenuContent({
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
+  // With window glass on, the glass menu (RULES R6.17); the items are the
+  // ordinary ones, highlighted with the glass selection (glass.css).
+  if (useGlassFollow())
+    return (
+      <GlassContextMenuContent className={className} {...props}>
+        {children}
+      </GlassContextMenuContent>
+    )
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
@@ -134,6 +144,12 @@ function ContextMenuSubContent({
   children,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.SubContent>) {
+  if (useGlassFollow())
+    return (
+      <GlassContextMenuSubContent className={className} {...props}>
+        {children}
+      </GlassContextMenuSubContent>
+    )
   return (
     <ContextMenuPrimitive.SubContent
       data-slot="context-menu-sub-content"

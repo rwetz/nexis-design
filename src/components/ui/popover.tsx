@@ -8,6 +8,8 @@
 
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
+import { GlassBody, useGlassFollow } from "./glass-follow"
+import { GlassPopoverContent } from "./glass-menus"
 
 import { cn, focusSurfaceOnOpen } from "../../lib/utils"
 
@@ -34,6 +36,21 @@ function PopoverContent({
   /** At least as wide as its trigger or anchor (a gallery under a column, a combobox). */
   matchAnchorWidth?: boolean
 }) {
+  // With window glass on, the glass popover (RULES R6.17); its body stays ordinary (R6.12).
+  if (useGlassFollow()) {
+    const { children, ...rest } = props
+    return (
+      <GlassPopoverContent
+        align={align}
+        sideOffset={sideOffset}
+        className={cn(matchAnchorWidth && "w-auto min-w-(--radix-popover-trigger-width)", className)}
+        onOpenAutoFocus={focusSurfaceOnOpen(onOpenAutoFocus)}
+        {...rest}
+      >
+        <GlassBody>{children}</GlassBody>
+      </GlassPopoverContent>
+    )
+  }
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content

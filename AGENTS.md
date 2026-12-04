@@ -36,7 +36,11 @@ the shell a translucent sheet over the theme's backdrop, overlays real
 glass. Media, launchers, galleries and showcase apps may want it (ask);
 dashboards don't unless asked; editors, consoles and dense tables never.
 Which glass component goes where (only over imagery):
-[docs/GLASS.md](docs/GLASS.md), RULES R6.9 to R6.14.
+[docs/GLASS.md](docs/GLASS.md), RULES R6.9 to R6.14. Glass is the user's
+choice: with their Glass setting on, `Button`, `Switch`, `Slider`,
+`Checkbox`, the menus, popovers, tooltips, dialogs and sheets turn to glass
+on their own. Use those ordinary components, not their glass twins, and wrap
+an editor or a long form in `<GlassScope glass={false}>`: RULES R6.17.
 
 `new-app.sh` writes a complete Tauri v2 project: `package.json` (the package
 pinned by git rev + exactly its peers), the no-flash `index.html`, `main.tsx`
