@@ -113,3 +113,14 @@ Found while rebuilding the UI as a shop (rail nav, search pill, shelves, cart).
   `Sparkline`, `PropertyList`) matched the cheat sheet. `tsc` and `vite build`
   passed on the first full build after adding the missing `AlertDialogTrigger`
   import (my mistake, not a design-system issue).
+
+## nexis-lumen (workbench, 2026-12-07)
+
+| # | Kind | Issue | Suggested fix |
+|---|---|---|---|
+| 27 | Bug | `new-app.sh` set Vite's dev port to 1620 but left `devCsp` in `tauri.conf.json` on `localhost:1420`, so `pnpm tauri dev` would block the dev server. | Template the CSP port from the same value as the Vite port. |
+| 28 | Bug | `pnpm look` defaults to port 1420, not the app's dev port. | Read the port from `vite.config.ts` or `tauri.conf.json` `devUrl`. |
+| 29 | Bug | `pnpm look` found no Chromium on Windows with Edge installed; needed `CHROMIUM=.../msedge.exe`. | Probe the default Edge path on Windows. |
+| 30 | Check | `no-rainbow` flags the word "aurora" in generator names and shader comments (false positive). | Match colour lists, not names; or allow the word outside class strings. |
+| 31 | Check | Content colours (82 preset palette hex values) trip the token rule. Moved them to `palettes.json`. | Document "content colours go in JSON" in RULES. |
+| 32 | Docs | Adding a plugin with `plugins.<name>` config in `tauri.conf.json` (deep-link) makes `generate_context!` need `serde_json`, which the template Cargo.toml lacks; `cargo check` fails in CI. | Add `serde_json` to the template, or list it in the "new plugin" recipe. |
