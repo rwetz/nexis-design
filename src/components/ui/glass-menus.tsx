@@ -26,6 +26,13 @@ const LIFT = "shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_12px_40px_rgb(0_0_0/
 // Scale on the positioner (a transform keeps the backdrop), fade on the glass.
 const GROW = "outline-none animate-in zoom-in-95 duration-150 ease-(--ease-enter)";
 
+/**
+ * The largest panel that bends, in device pixels: about 330 by 330 CSS px at
+ * 1.5x density, room for a menu or a context menu. BibleLM timed a 66-book picker (about 1000
+ * by 870) bending at 9 to 21 fps on a 1.5x screen.
+ */
+export const PANEL_BEND_LIMIT = 250_000;
+
 /** A floating glass panel; mounts with its overlay, so it fits as it opens. */
 function GlassPanel({
   variant = "regular",
@@ -38,7 +45,9 @@ function GlassPanel({
   /**
    * Bend the backdrop at the rim. On for menus, which are small; off for a
    * large pane of text (GlassSpotlight), where the bend is filtered again on
-   * every frame that changes under it and costs more than it shows.
+   * every frame that changes under it and costs more than it shows. Left on,
+   * it still stops once the panel is larger than a menu (PANEL_BEND_LIMIT):
+   * a book picker, a sheet or a long dialog frosts without it.
    */
   bend?: boolean;
 }) {
@@ -46,7 +55,7 @@ function GlassPanel({
   // A caller's ref gets the element too; the glass keeps its own.
   React.useImperativeHandle(ref, () => own.current!, []);
   // Text sits on it, so a heavy frost; a menu still bends at the rim.
-  useLiquidGlass(own, { variant, bend });
+  useLiquidGlass(own, { variant, bend, bendLimit: PANEL_BEND_LIMIT });
   return (
     <div
       ref={own}

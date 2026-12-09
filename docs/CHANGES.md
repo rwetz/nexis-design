@@ -31,6 +31,23 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### Glass mounts in one pass, and large panels stop bending
+
+Surfaces that mount together (a page of cards, each with a button and a
+badge) are now measured together and then written together. One by one,
+each write made the next one's measuring lay the page out again: BibleLM's
+Gallery spent a third to two thirds of a second per page turn on it.
+
+`GlassPanel` bends only up to `PANEL_BEND_LIMIT` (250,000 device pixels,
+about 330 by 330 CSS px at 1.5x): menus and context menus still bend; a
+66-book picker, a sheet or a long dialog frosts without it (the picker
+bending held BibleLM to 9 to 21 fps). `useLiquidGlass` and `LiquidGlass`
+take the same limit as `bendLimit`.
+
+**Apps must:** nothing.
+
 ## 0.7.2 · 2026-12-09
 
 ### Changes

@@ -47,15 +47,39 @@ export interface LiquidGlassOptions extends Partial<GlassOptics> {
   saturate?: number;
   /** Whether it bends. Defaults to every variant but `regular`. */
   bend?: boolean;
+  /**
+   * Stop bending past this size, in device pixels (width x height x the
+   * screen's density squared): a bend is filtered again on every frame that
+   * changes under it, at a cost that grows with its area. A larger surface
+   * keeps its frost and rim. No limit by default; GlassPanel sets one.
+   */
+  bendLimit?: number;
   /** Turn the bend and rim light off, leaving the plain surface. */
   disabled?: boolean;
 }
 
 const FROST: Record<GlassVariant, number> = { default: 3, regular: 16, clear: 0.5 };
 
+// Surfaces that mount together (a page of cards, each with a button and a
+// badge) are fitted together: every one measured, then every one written.
+// Fitted one by one, each write (rim, filter) made the next one's measuring
+// lay the page out again: 26 surfaces cost a third of a second per page.
+type Measure = () => (() => void) | null;
+let pending: Measure[] = [];
+function fitTogether(measure: Measure) {
+  if (!pending.length) {
+    queueMicrotask(() => {
+      const batch = pending;
+      pending = [];
+      for (const write of batch.map((m) => m())) write?.();
+    });
+  }
+  pending.push(measure);
+}
+
 /** Puts liquid glass on `ref`'s element. Returns whether it is bending. */
 export function useLiquidGlass<T extends HTMLElement>(ref: React.RefObject<T | null>, options: LiquidGlassOptions = {}): boolean {
-  const { variant = "default", frost, saturate = 1.5, bend, disabled = false, ...rest } = options;
+  const { variant = "default", frost, saturate = 1.5, bend, bendLimit = Infinity, disabled = false, ...rest } = options;
   // Options left out (or passed through as undefined) keep their defaults.
   const optics: GlassOptics = { ...DEFAULT_OPTICS };
   for (const [key, value] of Object.entries(rest) as [keyof GlassOptics, number | undefined][]) {
@@ -80,44 +104,54 @@ export function useLiquidGlass<T extends HTMLElement>(ref: React.RefObject<T | n
       delete element.dataset.liquid;
     };
 
-    const fit = () => {
+    // Reads only (sizes, styles), and returns the writes, so many surfaces can
+    // be measured before any of them changes the page.
+    let live = true;
+    const measure: Measure = () => {
+      if (!live) return null;
       // High contrast takes the decoration off; Linux keeps the rim, not the bend.
       if (root.dataset.contrast === "high") {
-        clear();
-        setActive(false);
-        return;
+        return () => {
+          clear();
+          setActive(false);
+        };
       }
       const width = element.offsetWidth;
       const height = element.offsetHeight;
-      if (!width || !height) return;
+      if (!width || !height) return null;
       const style = getComputedStyle(element);
       const corner = style.borderTopLeftRadius;
       const radius = Math.min(width / 2, height / 2, corner.endsWith("%") ? (Math.min(width, height) * parseFloat(corner)) / 100 : parseFloat(corner) || 0);
       const shape = { width, height, radius };
-
       const shine = parseFloat(style.getPropertyValue("--glass-rim-shine")) || 0;
       // The rim is lit in the theme's light (--glass-light), not plain white.
       const colour = resolveColour(style.getPropertyValue("--glass-light").trim());
-      paintLayers(element, shine > 0 ? rimLayers(shape, shine, colour) : []);
+      const dpr = window.devicePixelRatio || 1;
+      const small = width * height * dpr * dpr <= bendLimit;
 
-      const bends = wantsBend && refractsBackdrop();
-      const key = bends ? acquireGlassFilter(shape, tuned) : null;
-      if (held) releaseGlassFilter(held);
-      held = key;
-      const id = key && glassFilterId(key);
-      if (id) {
-        const value = `blur(${blur}px) url("#${id}") saturate(${saturate})`;
-        element.style.setProperty("backdrop-filter", value);
-        element.style.setProperty("-webkit-backdrop-filter", value);
-      } else {
-        element.style.removeProperty("backdrop-filter");
-        element.style.removeProperty("-webkit-backdrop-filter");
-      }
-      element.dataset.liquid = id ? "bend" : "rim";
-      setActive(!!id);
+      return () => {
+        if (!live) return;
+        paintLayers(element, shine > 0 ? rimLayers(shape, shine, colour) : []);
+        const bends = wantsBend && small && refractsBackdrop();
+        const key = bends ? acquireGlassFilter(shape, tuned) : null;
+        if (held) releaseGlassFilter(held);
+        held = key;
+        const id = key && glassFilterId(key);
+        if (id) {
+          const value = `blur(${blur}px) url("#${id}") saturate(${saturate})`;
+          element.style.setProperty("backdrop-filter", value);
+          element.style.setProperty("-webkit-backdrop-filter", value);
+        } else {
+          element.style.removeProperty("backdrop-filter");
+          element.style.removeProperty("-webkit-backdrop-filter");
+        }
+        element.dataset.liquid = id ? "bend" : "rim";
+        setActive(!!id);
+      };
     };
+    const fit = () => measure()?.();
 
-    fit();
+    fitTogether(measure);
     // The rim holds at any size; the bend is redrawn for the new one.
     const unwatch = watchSize(element, fit);
     // The rim's shine and colour are the theme's (applied as attributes and
@@ -125,12 +159,13 @@ export function useLiquidGlass<T extends HTMLElement>(ref: React.RefObject<T | n
     const themed = new MutationObserver(fit);
     themed.observe(root, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-contrast", "data-os"] });
     return () => {
+      live = false;
       unwatch();
       themed.disconnect();
       clear();
       setActive(false);
     };
-  }, [ref, disabled, blur, saturate, wantsBend, opticsKey]);
+  }, [ref, disabled, blur, saturate, wantsBend, bendLimit, opticsKey]);
 
   return active;
 }

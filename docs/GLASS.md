@@ -165,6 +165,12 @@ Things it learned the hard way:
   longer bends), and keep endless animations (a looping underline, a
   shimmer) off pages with glass: one forces a new frame, and every bend
   with it, all the time.
+- **A large panel does not bend.** `GlassPanel` stops bending past
+  `PANEL_BEND_LIMIT` (`bendLimit` on any glass surface): what it costs grows
+  with the area, what it shows does not.
+- **Fit surfaces together.** `useLiquidGlass` measures every surface that
+  mounts in one commit before writing any; a measure after a write lays the
+  page out again, once per surface.
 - **A fading ancestor cuts glass off from its backdrop.** An element with
   opacity under 1 is its own backdrop root, so menus and dialogs scale on
   the positioner (a transform is fine) and fade only the glass panel inside.
