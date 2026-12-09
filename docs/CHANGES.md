@@ -31,7 +31,9 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
-## Unreleased
+## 0.7.3 · 2026-12-09
+
+### Changes
 
 ### Glass mounts in one pass, and large panels stop bending
 
