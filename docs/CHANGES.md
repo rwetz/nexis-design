@@ -31,6 +31,16 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### `GlassHud` takes `steps`
+
+The HUD always drew 16 dots, so a control with another number of steps
+lit them unevenly: BibleLM's text size (14 steps) jumped two dots on its
+fourth. `steps` sets the number of dots; match the control's own.
+
+**Apps must:** nothing.
+
 ## 0.7.3 · 2026-12-09
 
 ### Changes

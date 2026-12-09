@@ -101,17 +101,23 @@ export function GlassHud({
   icon,
   value,
   label,
+  steps = 16,
   className,
 }: {
   visible: boolean;
   icon: IconName;
   /** 0 to 100. */
   value: number;
+  /**
+   * How many dots. Match the control's own steps (a size from 14 to 28 px is
+   * 14), so each step lights exactly one dot: 14 steps over the default 16
+   * made one step jump two.
+   */
+  steps?: number;
   /** Accessible name, such as "Volume". */
   label: string;
   className?: string;
 }) {
-  const steps = 16;
   const lit = Math.round((Math.min(100, Math.max(0, value)) / 100) * steps);
   if (!visible) return null;
   return (
