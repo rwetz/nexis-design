@@ -591,6 +591,7 @@ a minor does not reach them by itself.
 - A new icon: a semantic name in `REGISTRY` (one name per idea).
 - What changed and what it asks of apps: [docs/CHANGES.md](docs/CHANGES.md);
   who uses the package: `pnpm consumers`.
+- Proposing a design change: two real versions per component on one page, your pick marked ([docs/COMPARATIVE-VERSIONING.md](docs/COMPARATIVE-VERSIONING.md)).
 - Field notes: [docs/PITFALLS.md](docs/PITFALLS.md); what apps found that belongs back here: [docs/APP-FINDINGS.md](docs/APP-FINDINGS.md). What is next:
   [docs/ROADMAP.md](docs/ROADMAP.md).
 

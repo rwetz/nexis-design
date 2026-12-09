@@ -259,3 +259,11 @@ pin, `pnpm dev` loads a blank page with
 `node_modules/.vite`, or start once with `pnpm dev --force`. Every
 **Apps must** line in CHANGES.md assumes it. First seen in Vitrine
 (APP-FINDINGS Vitrine 8).
+
+**Trying an unreleased kit change in an app** hits the same cache. Copy the
+changed files into the app's `node_modules/@nexis/design` (back up the
+originals), then run a second Vite with its own cache so the app's running
+server is left alone: a config such as
+`export default { ...base, cacheDir: "<scratch>/vite-kit", server: { ...base.server, port: 1432 } }`
+(name it `.mts`, so it loads as ESM), started with `--force`. Restore the
+files afterwards; `pnpm install` would too (APP-FINDINGS BibleLM 10).

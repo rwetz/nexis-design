@@ -46,6 +46,16 @@ change (`watchSize`), and drawing it skips the flat middle.
 
 **Apps must:** nothing. A patch: `pnpm install`, then clear `node_modules/.vite`.
 
+### Docs: comparative versioning, BibleLM's findings
+
+`docs/COMPARATIVE-VERSIONING.md`: how a design change is proposed, as two
+real versions per component on one page with the pick marked, and what the
+first round (BibleLM glass) taught. APP-FINDINGS gets BibleLM 1 to 15.
+`.gitattributes` keeps `bin/*` and shell scripts at LF, so
+`design-check.test.ts` passes on a Windows checkout.
+
+**Apps must:** nothing.
+
 ## 0.7.0 · 2026-12-04
 
 ### Changes
