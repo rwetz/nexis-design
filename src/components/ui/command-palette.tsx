@@ -18,7 +18,7 @@
 
 import * as React from "react";
 import { Icon, type IconName } from "../../icon/icon";
-import { fuzzyMatch } from "../../lib/fuzzy";
+import { rankItems } from "../../lib/fuzzy";
 import { MOD_PROP } from "../../lib/platform";
 import { cn } from "../../lib/utils";
 import {
@@ -63,22 +63,11 @@ function Highlight({ text, indices }: { text: string; indices: readonly number[]
   );
 }
 
-export function rankCommands(commands: readonly PaletteCommand[], query: string) {
-  const ranked = commands
-    .map((c, i) => {
-      const label = fuzzyMatch(query, c.label);
-      const kw = Math.max(0, ...(c.keywords ?? []).map((k) => fuzzyMatch(query, k).score * 0.8));
-      return { c, i, score: Math.max(label.score, kw), indices: label.score >= kw ? label.indices : [] };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.i - b.i);
-  const groups = new Map<string, typeof ranked>();
-  for (const r of ranked) {
-    const g = r.c.group ?? "";
-    if (!groups.has(g)) groups.set(g, []);
-    groups.get(g)!.push(r);
-  }
-  return [...groups.entries()];
+export function rankCommands(
+  commands: readonly PaletteCommand[],
+  query: string,
+): [string, { c: PaletteCommand; i: number; score: number; indices: number[] }[]][] {
+  return rankItems(commands, query).map(([group, items]) => [group, items.map(({ item, index, score, indices }) => ({ c: item, i: index, score, indices }))]);
 }
 
 export function CommandPalette({

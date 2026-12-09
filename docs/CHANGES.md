@@ -33,6 +33,20 @@ without a single glass control).
 
 ## Unreleased
 
+### `GlassSpotlight` ranks, and holds still
+
+`GlassSpotlight` now ranks as the command palette does: best match first,
+matched letters marked, the best match's group on top (`rankItems` in
+`lib/fuzzy.ts`, which `rankCommands` now uses too). Before anything is typed
+it lists the items, or `suggestions` (ids, in order) if given, and the
+panel only grows while it is open, so it no longer jumps from a bar to 60vh
+on the first key. Items take a `glyph` node, an app's own mark, in place of
+`icon`. `GlassPanel` passes a caller's `ref` through. The matcher prefers a
+word that starts with the whole query ("top" ranks "Go to Topics" first),
+in every palette.
+
+**Apps must:** nothing.
+
 ### Glass keeps its rim while it changes size
 
 A glass surface that grew or shrank (a Spotlight filtering as you type, a

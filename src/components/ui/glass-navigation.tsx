@@ -12,6 +12,7 @@
 import * as React from "react";
 import { Dialog as DI } from "radix-ui";
 import { Icon, type IconName } from "../../icon/icon";
+import { rankItems } from "../../lib/fuzzy";
 import { cn } from "../../lib/utils";
 import { GlassPanel } from "./glass-menus";
 
@@ -83,6 +84,8 @@ export type GlassSpotlightItem = {
   id: string;
   label: string;
   icon?: IconName;
+  /** An app's own mark for the item, drawn in place of `icon`. About 16px. */
+  glyph?: React.ReactNode;
   /** Heading the item is listed under. */
   group?: string;
   /** Shown at the row's end: a kind, a shortcut. */
@@ -91,14 +94,38 @@ export type GlassSpotlightItem = {
   keywords?: readonly string[];
 };
 
+/** The label with its matched letters drawn in full strength. */
+function Matched({ text, indices }: { text: string; indices: readonly number[] }) {
+  if (!indices.length) return <>{text}</>;
+  const hit = new Set(indices);
+  return (
+    <>
+      {Array.from(text, (letter, i) =>
+        hit.has(i) ? (
+          <span key={i} className="font-semibold text-foreground">
+            {letter}
+          </span>
+        ) : (
+          letter
+        ),
+      )}
+    </>
+  );
+}
+
 /**
- * A search that opens over everything as one glass panel: a field, and the
- * results under it as you type. Arrow keys move, Enter picks.
+ * A search that opens over everything as one glass panel: a field, and a
+ * list under it. Before anything is typed it lists `suggestions` (or every
+ * item); as you type it ranks the items as the command palette does (best
+ * first, matched letters marked, the best match's group on top). The panel
+ * only grows while it is open, so it does not jump as the list changes.
+ * Arrow keys move, Enter picks.
  */
 export function GlassSpotlight({
   open,
   onOpenChange,
   items,
+  suggestions,
   onSelect,
   placeholder = "Search",
   empty = "Nothing found",
@@ -106,6 +133,8 @@ export function GlassSpotlight({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: readonly GlassSpotlightItem[];
+  /** Ids of the items to list before anything is typed, in order (recent, frequent). Every item if left out. */
+  suggestions?: readonly string[];
   onSelect: (item: GlassSpotlightItem) => void;
   placeholder?: string;
   empty?: React.ReactNode;
@@ -113,27 +142,42 @@ export function GlassSpotlight({
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
   const list = React.useRef<HTMLDivElement>(null);
+  const panel = React.useRef<HTMLDivElement>(null);
+  const tallest = React.useRef(0);
 
-  const found = React.useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return items.filter((item) => {
-      const text = [item.label, item.group, item.hint, ...(item.keywords ?? [])].join(" ").toLowerCase();
-      return words.every((word) => text.includes(word));
-    });
-  }, [items, query]);
+  const groups = React.useMemo(() => {
+    if (!query.trim() && suggestions) {
+      const byId = new Map(items.map((item) => [item.id, item]));
+      const picked = suggestions.flatMap((id) => byId.get(id) ?? []);
+      return rankItems(picked, "");
+    }
+    return rankItems(items, query);
+  }, [items, suggestions, query]);
+  const found = React.useMemo(() => groups.flatMap(([, ranked]) => ranked.map((r) => r.item)), [groups]);
 
   const search = (next: string) => {
     setQuery(next);
     setActive(0);
   };
-  // Opened again, it starts empty.
+  // Opened again, it starts empty and at its own height.
   const toggle = (next: boolean) => {
-    if (!next) search("");
+    if (!next) {
+      search("");
+      tallest.current = 0;
+    }
     onOpenChange(next);
   };
   React.useEffect(() => {
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
+  // Grow only: hold the tallest height the panel has had since it opened.
+  React.useLayoutEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    element.style.minHeight = "";
+    tallest.current = Math.max(tallest.current, element.offsetHeight);
+    element.style.minHeight = `${tallest.current}px`;
+  }, [found, open]);
 
   const pick = (item: GlassSpotlightItem | undefined) => {
     if (!item) return;
@@ -141,7 +185,7 @@ export function GlassSpotlight({
     toggle(false);
   };
 
-  let lastGroup: string | undefined;
+  let index = -1;
   return (
     <DI.Root open={open} onOpenChange={toggle}>
       <DI.Portal>
@@ -151,7 +195,7 @@ export function GlassSpotlight({
           className="fixed top-[18%] left-1/2 z-50 w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 outline-none animate-in zoom-in-95 duration-200 ease-(--ease-enter)"
         >
           <DI.Title className="sr-only">{placeholder}</DI.Title>
-          <GlassPanel className="flex max-h-[60vh] flex-col overflow-hidden rounded-3xl">
+          <GlassPanel ref={panel} className="flex max-h-[60vh] flex-col overflow-hidden rounded-3xl">
             <label className="flex h-14 shrink-0 items-center gap-3 px-5">
               <Icon name="search" size="md" className="text-foreground/60" />
               <input
@@ -163,7 +207,7 @@ export function GlassSpotlight({
                   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                     event.preventDefault();
                     const step = event.key === "ArrowDown" ? 1 : -1;
-                    setActive((index) => (found.length ? (index + step + found.length) % found.length : 0));
+                    setActive((at) => (found.length ? (at + step + found.length) % found.length : 0));
                   } else if (event.key === "Enter") {
                     event.preventDefault();
                     pick(found[active]);
@@ -176,36 +220,49 @@ export function GlassSpotlight({
                 className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-foreground/50"
               />
             </label>
-            {query && (
-              <div ref={list} id="glass-spotlight-results" role="listbox" className="flex flex-col overflow-y-auto border-t border-(--glass-edge) p-1.5">
-                {found.length === 0 && <div className="px-4 py-6 text-center text-sm text-foreground/60">{empty}</div>}
-                {found.map((item, index) => {
-                  const heading = item.group && item.group !== lastGroup ? item.group : undefined;
-                  lastGroup = item.group;
-                  return (
-                    <React.Fragment key={item.id}>
-                      {heading && <div className="px-3 pt-2 pb-1 text-caption font-medium text-foreground/60">{heading}</div>}
+            <div
+              ref={list}
+              id="glass-spotlight-results"
+              role="listbox"
+              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto p-1.5", (found.length > 0 || query) && "border-t border-(--glass-edge)")}
+            >
+              {found.length === 0 && query && <div className="px-4 py-6 text-center text-sm text-foreground/60">{empty}</div>}
+              {groups.map(([group, ranked]) => (
+                <div key={group || "_"} role="group" aria-label={group || undefined}>
+                  {group && <div className="px-3 pt-2 pb-1 text-caption font-medium text-foreground/60">{group}</div>}
+                  {ranked.map(({ item, indices }) => {
+                    const at = ++index;
+                    return (
                       <div
+                        key={item.id}
                         id={`glass-spotlight-${item.id}`}
                         role="option"
-                        aria-selected={index === active}
-                        data-index={index}
-                        onPointerMove={() => setActive(index)}
+                        aria-selected={at === active}
+                        data-index={at}
+                        onPointerMove={() => setActive(at)}
                         onClick={() => pick(item)}
                         className={cn(
                           "flex h-10 cursor-default items-center gap-3 rounded-xl px-3 text-sm font-medium select-none",
-                          index === active && "bg-(--glass-selection)",
+                          at === active && "bg-(--glass-selection)",
                         )}
                       >
-                        {item.icon && <Icon name={item.icon} className="text-foreground/75" />}
-                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        {item.glyph ? (
+                          <span aria-hidden className="flex size-4 shrink-0 items-center justify-center text-foreground/75">
+                            {item.glyph}
+                          </span>
+                        ) : (
+                          item.icon && <Icon name={item.icon} className="text-foreground/75" />
+                        )}
+                        <span className={cn("min-w-0 flex-1 truncate", query.trim() && "text-foreground/75")}>
+                          <Matched text={item.label} indices={indices} />
+                        </span>
                         {item.hint && <span className="text-ui text-foreground/60">{item.hint}</span>}
                       </div>
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            )}
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </GlassPanel>
         </DI.Content>
       </DI.Portal>

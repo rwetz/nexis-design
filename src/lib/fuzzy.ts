@@ -60,6 +60,20 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
     from = pick + 1;
   }
 
+  const scored = { score: scoreOf(text, t, q, indices), indices };
+  // A word that starts with the whole query ("top" → "Go to Topics") beats
+  // the greedy pass's letters spread over several words.
+  for (let i = t.indexOf(q); i !== -1; i = t.indexOf(q, i + 1)) {
+    if (i === 0 || !isBoundary(text, i)) continue;
+    const run = Array.from(q, (_, k) => i + k);
+    const score = scoreOf(text, t, q, run) + 4;
+    if (score > scored.score) return { score, indices: run };
+    break;
+  }
+  return scored;
+}
+
+function scoreOf(text: string, t: string, q: string, indices: readonly number[]): number {
   let score = 0;
   for (let k = 0; k < indices.length; k++) {
     const i = indices[k];
@@ -70,7 +84,7 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
   score += Math.max(0, 4 - indices[0]) * 0.5; // early start
   score -= (t.length - q.length) * 0.01; // prefer shorter labels on ties
   if (t.startsWith(q)) score += 4;
-  return { score: Math.max(score, 0.001), indices };
+  return Math.max(score, 0.001);
 }
 
 /** Sort `items` by match against `query`, dropping non-matches. Stable. */
@@ -80,4 +94,34 @@ export function fuzzyFilter<T>(items: readonly T[], query: string, text: (item: 
     .filter((x) => x.m.score > 0)
     .sort((a, b) => b.m.score - a.m.score || a.i - b.i)
     .map((x) => x.item);
+}
+
+export type RankedItem<T> = { item: T; index: number; score: number; indices: number[] };
+
+/**
+ * Ranks items for a palette or a spotlight: by label, or by a keyword at
+ * four fifths of its score, best first (stable). The groups keep their order
+ * of first appearance in the ranked list, so the best match's group is on
+ * top. `indices` are the matched letters of the label, empty when a keyword
+ * matched better. An empty query keeps every item in its own order.
+ */
+export function rankItems<T extends { label: string; group?: string; keywords?: readonly string[] }>(
+  items: readonly T[],
+  query: string,
+): [string, RankedItem<T>[]][] {
+  const ranked = items
+    .map((item, index) => {
+      const label = fuzzyMatch(query, item.label);
+      const keyword = Math.max(0, ...(item.keywords ?? []).map((k) => fuzzyMatch(query, k).score * 0.8));
+      return { item, index, score: Math.max(label.score, keyword), indices: label.score >= keyword ? label.indices : [] };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  const groups = new Map<string, RankedItem<T>[]>();
+  for (const r of ranked) {
+    const group = r.item.group ?? "";
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group)!.push(r);
+  }
+  return [...groups.entries()];
 }

@@ -27,8 +27,10 @@ const LIFT = "shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_12px_40px_rgb(0_0_0/
 const GROW = "outline-none animate-in zoom-in-95 duration-150 ease-(--ease-enter)";
 
 /** A floating glass panel; mounts with its overlay, so it fits as it opens. */
-function GlassPanel({ variant = "regular", className, ...props }: React.ComponentProps<"div"> & { variant?: GlassVariant }) {
+function GlassPanel({ variant = "regular", className, ref, ...props }: React.ComponentProps<"div"> & { variant?: GlassVariant }) {
   const own = React.useRef<HTMLDivElement>(null);
+  // A caller's ref gets the element too; the glass keeps its own.
+  React.useImperativeHandle(ref, () => own.current!, []);
   // Text sits on it, so a heavy frost, but it still bends at the rim.
   useLiquidGlass(own, { variant, bend: true });
   return (
