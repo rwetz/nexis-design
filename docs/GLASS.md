@@ -157,6 +157,14 @@ the user's setting.
 
 Things it learned the hard way:
 
+- **Every bending surface is filtered again on every frame that changes
+  what is under it**, and the cost grows with its area and the screen's
+  pixel density. Twelve bending captions over a gallery held BibleLM's
+  Gallery to about 31 fps at 1.5x density, idle and scrolling; without the
+  bend, 60. Bend controls, not panels with text (`GlassCard`'s caption no
+  longer bends), and keep endless animations (a looping underline, a
+  shimmer) off pages with glass: one forces a new frame, and every bend
+  with it, all the time.
 - **A fading ancestor cuts glass off from its backdrop.** An element with
   opacity under 1 is its own backdrop root, so menus and dialogs scale on
   the positioner (a transform is fine) and fade only the glass panel inside.

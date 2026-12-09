@@ -31,6 +31,19 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### `GlassCard`'s caption frosts but does not bend
+
+A grid of glass cards made every caption bend the picture under it, and
+each bend is filtered again on every frame (BibleLM's Gallery: about 31 fps
+at 1.5x density, 60 without). The caption has text on it, so it now
+frosts without bending, as the kit's own rule for text on glass says.
+GLASS.md says what a bend costs and why an endless animation on a page with
+glass is expensive.
+
+**Apps must:** nothing.
+
 ## 0.7.1 · 2026-12-09
 
 ### Changes

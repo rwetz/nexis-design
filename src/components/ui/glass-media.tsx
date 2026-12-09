@@ -147,7 +147,9 @@ export function GlassCard({ media, title, subtitle, action, className, children,
   return (
     <div data-slot="glass-card" className={cn("relative isolate overflow-hidden rounded-3xl shadow-[0_8px_24px_rgb(0_0_0/0.18)]", className)} {...props}>
       <div className="absolute inset-0 -z-10 [&>*]:size-full [&>img]:object-cover">{media}</div>
-      <LiquidGlass className="absolute inset-x-2 bottom-2 flex items-center gap-3 rounded-2xl p-3">
+      {/* Text sits on the caption, so it frosts but does not bend: a grid of
+          bending captions over pictures costs a frame on every scroll. */}
+      <LiquidGlass bend={false} className="absolute inset-x-2 bottom-2 flex items-center gap-3 rounded-2xl p-3">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-semibold">{title}</span>
           {subtitle && <span className="truncate text-ui text-foreground/70">{subtitle}</span>}
