@@ -38,7 +38,7 @@ export interface GlassOptics {
   dispersion: number;
   /**
    * Strength of a light the filter adds over the bend, 0 to 1. Off by
-   * default: surfaces paint their rim light instead (`rimPicture`), so frost
+   * default: surfaces paint their rim light instead (`rimLayers`), so frost
    * never blurs it.
    */
   shine: number;
@@ -121,10 +121,22 @@ export function glassMaps(shape: GlassShape, optics: GlassOptics, density: numbe
     data[i] = data[i + 1] = data[i + 2] = value;
     data[i + 3] = alpha;
   };
+  // Start every pixel at no pull and no light (grey 128; the light clear),
+  // then draw only the band along the rim: the flat middle stays as it is.
+  new Uint32Array(across.buffer).fill(0xff808080);
+  new Uint32Array(down.buffer).fill(0xff808080);
+  new Uint32Array(light.buffer).fill(0x00808080);
 
   for (let row = 0; row < rows; row++) {
     const y = ((row + 0.5) / rows) * height - halfHeight;
+    // This row's middle, further in from both sides than the band (and
+    // clear of the corners), bends nothing.
+    const fromSide = halfHeight - Math.abs(y);
+    const inner = fromSide > band ? halfWidth - Math.max(band, fromSide < radius ? radius : 0) : 0;
+    const from = inner > 0 ? Math.ceil(((halfWidth - inner) / width) * columns) : columns;
+    const to = columns - from;
     for (let column = 0; column < columns; column++) {
+      if (column === from && to > from) column = to;
       const i = (row * columns + column) * 4;
       const x = ((column + 0.5) / columns) * width - halfWidth;
       const edge = distance(x, y, halfWidth, halfHeight, radius);
@@ -232,28 +244,135 @@ export function rimMap(
   return { columns, rows, data };
 }
 
-const rims = new Map<string, string>();
+// The rim as pieces: four corners, and edges whose every pixel along them is
+// alike, so a surface of any size takes the same pieces, the edges stretched
+// along their length. A surface that changes size (a list filtering as you
+// type, a dragged window) keeps a true rim with nothing redrawn. A side too
+// short to slice is drawn whole, at its length.
 
-/** The rim light for a shape as a PNG data URL, drawn once per shape, shine and colour. */
-export function rimPicture(shape: GlassShape, shine: number, colour?: Rgb): string | undefined {
+/** One layer of a surface's background. Position defaults to the top left, repeat to `repeat`. */
+export interface BackgroundLayer {
+  image: string;
+  size: string;
+  position?: string;
+  repeat?: string;
+}
+
+interface Slice {
+  /** First device pixel of the drawn picture, and how many. */
+  from: number;
+  count: number;
+  size: string;
+  position: string;
+}
+
+// Device pixels in each edge piece.
+const MIDDLE = 2;
+
+function slicesOf(length: number, reach: number, density: number): { pixels: number; slices: Slice[] } {
+  const whole = Math.max(1, Math.round(length * density));
+  if (whole < 2 * reach + MIDDLE) return { pixels: whole, slices: [{ from: 0, count: whole, size: "100%", position: "0px" }] };
+  const corner = reach / density;
+  return {
+    pixels: 2 * reach + MIDDLE,
+    slices: [
+      { from: 0, count: reach, size: `${corner}px`, position: "0px" },
+      { from: reach, count: MIDDLE, size: `calc(100% - ${2 * corner}px)`, position: `${corner}px` },
+      { from: reach + MIDDLE, count: reach, size: `${corner}px`, position: "100%" },
+    ],
+  };
+}
+
+const rims = new Map<string, BackgroundLayer[]>();
+
+/**
+ * The rim light for a shape, as background layers: drawn
+ * once per corner, shine and colour, and fit to any size by its layers.
+ */
+export function rimLayers(shape: GlassShape, shine: number, colour?: Rgb): BackgroundLayer[] {
   const density = Math.min(globalThis.devicePixelRatio || 1, 2);
-  const key = [shape.width, shape.height, shape.radius, shine, density, colour?.join(",")].join("|");
-  let url = rims.get(key);
-  if (url) return url;
-  const { columns, rows, data } = rimMap(shape, shine, density, colour);
+  const radius = clamp(shape.radius, 0, Math.min(shape.width, shape.height) / 2);
+  // A corner piece takes the whole curve and the lit band past it.
+  const reach = Math.ceil(Math.max(radius, 2 * RIM_WIDTH + 2 / density) * density);
+  const across = slicesOf(shape.width, reach, density);
+  const down = slicesOf(shape.height, reach, density);
+  const key = [across.pixels, down.pixels, radius, shine, density, colour?.join(",")].join("|");
+  const found = rims.get(key);
+  if (found) return found;
+
+  const drawn = { width: across.pixels / density, height: down.pixels / density, radius };
+  const { columns, rows, data } = rimMap(drawn, shine, density, colour);
+  const image = new ImageData(data as Uint8ClampedArray<ArrayBuffer>, columns, rows);
   const canvas = document.createElement("canvas");
-  canvas.width = columns;
-  canvas.height = rows;
   const context = canvas.getContext("2d");
-  if (!context) return;
-  const image = context.createImageData(columns, rows);
-  image.data.set(data);
-  context.putImageData(image, 0, 0);
-  url = canvas.toDataURL();
-  // Keep the last few dozen: a resized window leaves sizes it won't use again.
+  if (!context) return [];
+  const layers: BackgroundLayer[] = [];
+  for (const y of down.slices) {
+    for (const x of across.slices) {
+      // Skip a piece with no light in it (the middle of a sliced surface).
+      let lit = false;
+      for (let row = y.from; row < y.from + y.count && !lit; row++) {
+        for (let column = x.from; column < x.from + x.count; column++) {
+          if (data[(row * columns + column) * 4 + 3]) {
+            lit = true;
+            break;
+          }
+        }
+      }
+      if (!lit) continue;
+      canvas.width = x.count;
+      canvas.height = y.count;
+      context.putImageData(image, -x.from, -y.from, x.from, y.from, x.count, y.count);
+      layers.push({ image: `url("${canvas.toDataURL()}")`, size: `${x.size} ${y.size}`, position: `${x.position} ${y.position}`, repeat: "no-repeat" });
+    }
+  }
+  // Keep the last few dozen: a side too short to slice draws one per length.
   if (rims.size > 48) rims.delete(rims.keys().next().value!);
-  rims.set(key, url);
-  return url;
+  rims.set(key, layers);
+  return layers;
+}
+
+export const PAINTED = ["background-image", "background-size", "background-position", "background-repeat"] as const;
+
+/** Paints `layers` as the element's background images, or takes them off. */
+export function paintLayers(element: HTMLElement, layers: readonly BackgroundLayer[]): void {
+  if (!layers.length) {
+    for (const name of PAINTED) element.style.removeProperty(name);
+    return;
+  }
+  element.style.setProperty("background-image", layers.map((layer) => layer.image).join(", "));
+  element.style.setProperty("background-size", layers.map((layer) => layer.size).join(", "));
+  element.style.setProperty("background-position", layers.map((layer) => layer.position ?? "0px 0px").join(", "));
+  element.style.setProperty("background-repeat", layers.map((layer) => layer.repeat ?? "repeat").join(", "));
+}
+
+// A dragged window resizes every frame, and drawing a bend is a few ms.
+const SETTLE = 120;
+
+/**
+ * Calls `fit` when the element changes size: straight away (before the
+ * frame is painted), then at most once every 120 ms while it keeps changing,
+ * and once more after the last change. Returns the way to stop.
+ */
+export function watchSize(element: Element, fit: () => void): () => void {
+  let last = -Infinity;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const run = () => {
+    timer = undefined;
+    last = performance.now();
+    fit();
+  };
+  const observer = new ResizeObserver(() => {
+    if (timer !== undefined) return;
+    const wait = last + SETTLE - performance.now();
+    if (wait <= 0) run();
+    else timer = setTimeout(run, wait);
+  });
+  observer.observe(element);
+  return () => {
+    observer.disconnect();
+    clearTimeout(timer);
+  };
 }
 
 let probe: CanvasRenderingContext2D | null | undefined;

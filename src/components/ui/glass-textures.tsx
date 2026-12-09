@@ -27,7 +27,7 @@ import {
   type GlassTexture,
   type TextureOptics,
 } from "../../lib/glass-textures";
-import { refractsBackdrop, resolveColour, rimPicture } from "../../lib/liquid-glass";
+import { paintLayers, PAINTED, refractsBackdrop, resolveColour, rimLayers, watchSize } from "../../lib/liquid-glass";
 import { cn } from "../../lib/utils";
 
 export type { GlassTexture } from "../../lib/glass-textures";
@@ -88,8 +88,6 @@ const PATTERN: Record<GlassTexture, { image: string; size: string }[]> = {
   ],
 };
 
-const SETTLE = 120;
-
 /** Puts textured glass on `ref`'s element. Returns whether it is bending. */
 export function useTexturedGlass<T extends HTMLElement>(ref: React.RefObject<T | null>, options: TexturedGlassOptions): boolean {
   const { texture, frost, saturate = SATURATE[options.texture], disabled = false, ...rest } = options;
@@ -107,8 +105,7 @@ export function useTexturedGlass<T extends HTMLElement>(ref: React.RefObject<T |
     if (!element) return;
     const tuned: TextureOptics = JSON.parse(opticsKey);
     let held: string | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const painted = ["backdrop-filter", "-webkit-backdrop-filter", "background-image", "background-size", "--glass-cell-w", "--glass-cell-h"];
+    const painted = ["backdrop-filter", "-webkit-backdrop-filter", ...PAINTED, "--glass-cell-w", "--glass-cell-h"];
 
     const unbend = () => {
       if (held) releaseTextureFilter(held);
@@ -131,15 +128,8 @@ export function useTexturedGlass<T extends HTMLElement>(ref: React.RefObject<T |
       const corner = style.borderTopLeftRadius;
       const radius = Math.min(width / 2, height / 2, corner.endsWith("%") ? (Math.min(width, height) * parseFloat(corner)) / 100 : parseFloat(corner) || 0);
       const shine = parseFloat(style.getPropertyValue("--glass-rim-shine")) || 0;
-      const rim = !plain && shine > 0 ? rimPicture({ width, height, radius }, shine, resolveColour(style.getPropertyValue("--glass-light").trim())) : undefined;
-      const layers = [...(rim ? [{ image: `url("${rim}")`, size: "100% 100%" }] : []), ...(plain ? [] : PATTERN[texture])];
-      if (layers.length) {
-        element.style.setProperty("background-image", layers.map((layer) => layer.image).join(", "));
-        element.style.setProperty("background-size", layers.map((layer) => layer.size).join(", "));
-      } else {
-        element.style.removeProperty("background-image");
-        element.style.removeProperty("background-size");
-      }
+      const rim = !plain && shine > 0 ? rimLayers({ width, height, radius }, shine, resolveColour(style.getPropertyValue("--glass-light").trim())) : [];
+      paintLayers(element, [...rim, ...(plain ? [] : PATTERN[texture])]);
 
       const key = !disabled && !plain && refractsBackdrop() ? acquireTextureFilter(texture, fitted, tuned) : null;
       unbend();
@@ -155,17 +145,12 @@ export function useTexturedGlass<T extends HTMLElement>(ref: React.RefObject<T |
     };
 
     fit();
-    const resized = new ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(fit, SETTLE);
-    });
-    resized.observe(element);
+    const unwatch = watchSize(element, fit);
     const themed = new MutationObserver(fit);
     themed.observe(root, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-contrast", "data-os"] });
     return () => {
-      resized.disconnect();
+      unwatch();
       themed.disconnect();
-      clearTimeout(timer);
       unbend();
       for (const name of painted) element.style.removeProperty(name);
       delete element.dataset.liquid;

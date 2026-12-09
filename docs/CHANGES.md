@@ -31,6 +31,21 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### Glass keeps its rim while it changes size
+
+A glass surface that grew or shrank (a Spotlight filtering as you type, a
+dragged window) stretched its old rim light over the new shape for 120 ms
+after the last change, so its corners smeared into long bent curves. The rim
+is now drawn in pieces, four corners and edges that stretch only along their
+length (`rimLayers`, painted by `paintLayers`), so it is right at any size
+with nothing redrawn. The bend is refit as soon as the size changes, then at
+most every 120 ms while it keeps changing, and once more after the last
+change (`watchSize`), and drawing it skips the flat middle.
+
+**Apps must:** nothing. A patch: `pnpm install`, then clear `node_modules/.vite`.
+
 ## 0.7.0 · 2026-12-04
 
 ### Changes

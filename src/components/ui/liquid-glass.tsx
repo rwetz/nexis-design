@@ -27,9 +27,12 @@ import {
   DEFAULT_OPTICS,
   glassFilterId,
   refractsBackdrop,
+  paintLayers,
+  PAINTED,
   releaseGlassFilter,
   resolveColour,
-  rimPicture,
+  rimLayers,
+  watchSize,
   type GlassOptics,
 } from "../../lib/liquid-glass";
 import { cn } from "../../lib/utils";
@@ -50,10 +53,6 @@ export interface LiquidGlassOptions extends Partial<GlassOptics> {
 
 const FROST: Record<GlassVariant, number> = { default: 3, regular: 16, clear: 0.5 };
 
-// Wait for a resize to settle before drawing new maps: drawing one is a few
-// ms, and a dragged window resizes every frame.
-const SETTLE = 120;
-
 /** Puts liquid glass on `ref`'s element. Returns whether it is bending. */
 export function useLiquidGlass<T extends HTMLElement>(ref: React.RefObject<T | null>, options: LiquidGlassOptions = {}): boolean {
   const { variant = "default", frost, saturate = 1.5, bend, disabled = false, ...rest } = options;
@@ -73,12 +72,11 @@ export function useLiquidGlass<T extends HTMLElement>(ref: React.RefObject<T | n
     if (!element || disabled) return;
     const tuned: GlassOptics = JSON.parse(opticsKey);
     let held: string | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const clear = () => {
       if (held) releaseGlassFilter(held);
       held = null;
-      for (const name of ["backdrop-filter", "-webkit-backdrop-filter", "background-image", "background-size"]) element.style.removeProperty(name);
+      for (const name of ["backdrop-filter", "-webkit-backdrop-filter", ...PAINTED]) element.style.removeProperty(name);
       delete element.dataset.liquid;
     };
 
@@ -100,13 +98,7 @@ export function useLiquidGlass<T extends HTMLElement>(ref: React.RefObject<T | n
       const shine = parseFloat(style.getPropertyValue("--glass-rim-shine")) || 0;
       // The rim is lit in the theme's light (--glass-light), not plain white.
       const colour = resolveColour(style.getPropertyValue("--glass-light").trim());
-      const rim = shine > 0 ? rimPicture(shape, shine, colour) : undefined;
-      if (rim) {
-        element.style.setProperty("background-image", `url("${rim}")`);
-        element.style.setProperty("background-size", "100% 100%");
-      } else {
-        element.style.removeProperty("background-image");
-      }
+      paintLayers(element, shine > 0 ? rimLayers(shape, shine, colour) : []);
 
       const bends = wantsBend && refractsBackdrop();
       const key = bends ? acquireGlassFilter(shape, tuned) : null;
@@ -126,19 +118,15 @@ export function useLiquidGlass<T extends HTMLElement>(ref: React.RefObject<T | n
     };
 
     fit();
-    const resized = new ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(fit, SETTLE);
-    });
-    resized.observe(element);
+    // The rim holds at any size; the bend is redrawn for the new one.
+    const unwatch = watchSize(element, fit);
     // The rim's shine and colour are the theme's (applied as attributes and
     // inline custom properties on <html>), and high contrast turns it off.
     const themed = new MutationObserver(fit);
     themed.observe(root, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-contrast", "data-os"] });
     return () => {
-      resized.disconnect();
+      unwatch();
       themed.disconnect();
-      clearTimeout(timer);
       clear();
       setActive(false);
     };

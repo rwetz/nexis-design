@@ -146,8 +146,11 @@ size it draws the pull across, the pull down and the rim's light as small
 grey maps, and builds an SVG filter that displaces the backdrop by them,
 once per colour at slightly different strengths. Filters are shared by
 every surface of the same size and released when the last one goes. The
-rim light is painted (`rimPicture`) as the surface's background image, so
-frost never blurs it and every webview shows it. `src/lib/glass-textures.ts`
+rim light is painted (`rimLayers`) as the surface's background images, so
+frost never blurs it and every webview shows it: four corners and edges that
+stretch only along their length, so a surface that changes size keeps a true
+rim without a redraw. The bend is refit at once when the size changes, then at
+most every 120 ms while it keeps changing (`watchSize`). `src/lib/glass-textures.ts`
 does the same for reeded and block, with maps that repeat per rib or cell,
 and a fine noise for frosted. `src/styles/glass.css` holds window glass and
 the user's setting.
