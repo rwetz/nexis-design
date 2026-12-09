@@ -33,7 +33,7 @@ without a single glass control).
 
 ## Unreleased
 
-### `GlassCard`'s caption frosts but does not bend
+### `GlassCard`'s caption and `GlassSpotlight`'s pane frost but do not bend
 
 A grid of glass cards made every caption bend the picture under it, and
 each bend is filtered again on every frame (BibleLM's Gallery: about 31 fps
@@ -41,6 +41,10 @@ at 1.5x density, 60 without). The caption has text on it, so it now
 frosts without bending, as the kit's own rule for text on glass says.
 GLASS.md says what a bend costs and why an endless animation on a page with
 glass is expensive.
+
+`GlassSpotlight`'s pane frosts without bending too: a pane that size, with
+text, held a page to about 30 fps while you typed. `GlassPanel` takes
+`bend` (on by default, as menus want it) for the same choice in an app.
 
 **Apps must:** nothing.
 

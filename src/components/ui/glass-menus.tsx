@@ -27,12 +27,26 @@ const LIFT = "shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_12px_40px_rgb(0_0_0/
 const GROW = "outline-none animate-in zoom-in-95 duration-150 ease-(--ease-enter)";
 
 /** A floating glass panel; mounts with its overlay, so it fits as it opens. */
-function GlassPanel({ variant = "regular", className, ref, ...props }: React.ComponentProps<"div"> & { variant?: GlassVariant }) {
+function GlassPanel({
+  variant = "regular",
+  bend = true,
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"div"> & {
+  variant?: GlassVariant;
+  /**
+   * Bend the backdrop at the rim. On for menus, which are small; off for a
+   * large pane of text (GlassSpotlight), where the bend is filtered again on
+   * every frame that changes under it and costs more than it shows.
+   */
+  bend?: boolean;
+}) {
   const own = React.useRef<HTMLDivElement>(null);
   // A caller's ref gets the element too; the glass keeps its own.
   React.useImperativeHandle(ref, () => own.current!, []);
-  // Text sits on it, so a heavy frost, but it still bends at the rim.
-  useLiquidGlass(own, { variant, bend: true });
+  // Text sits on it, so a heavy frost; a menu still bends at the rim.
+  useLiquidGlass(own, { variant, bend });
   return (
     <div
       ref={own}

@@ -195,7 +195,9 @@ export function GlassSpotlight({
           className="fixed top-[18%] left-1/2 z-50 w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 outline-none animate-in zoom-in-95 duration-200 ease-(--ease-enter)"
         >
           <DI.Title className="sr-only">{placeholder}</DI.Title>
-          <GlassPanel ref={panel} className="flex max-h-[60vh] flex-col overflow-hidden rounded-3xl">
+          {/* A big pane of text over a page that moves as you type: it frosts, and
+              does not bend (a bend this size held a page to about 30 fps). */}
+          <GlassPanel ref={panel} bend={false} data-spotlight-panel="" className="flex max-h-[60vh] flex-col overflow-hidden rounded-3xl">
             <label className="flex h-14 shrink-0 items-center gap-3 px-5">
               <Icon name="search" size="md" className="text-foreground/60" />
               <input
