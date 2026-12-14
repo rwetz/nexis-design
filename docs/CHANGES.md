@@ -31,6 +31,16 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### Icon `text-columns`
+
+Two columns of text lines (Phosphor's TextColumns), for a toggle that sets
+text in columns. `columns` draws two panes, a window layout; this draws a
+printed page. From BibleLM's two-columns button (APP-FINDINGS 18).
+
+**Apps must:** nothing.
+
 ## 0.7.4 · 2026-12-09
 
 ### Changes
