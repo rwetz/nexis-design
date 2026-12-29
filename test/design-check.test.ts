@@ -57,11 +57,13 @@ describeUnix("scaffolded apps pass the checker", () => {
 
   it("sets a real CSP and a separate dev one", () => {
     const dir = scaffold("minimal", "nexis-t-csp");
-    const sec = JSON.parse(readFileSync(join(dir, "src-tauri/tauri.conf.json"), "utf8")).app.security;
+    const conf = JSON.parse(readFileSync(join(dir, "src-tauri/tauri.conf.json"), "utf8"));
+    const sec = conf.app.security;
     expect(sec.csp).toMatch(/default-src 'self'/);
     expect(sec.csp).toMatch(/connect-src ipc: http:\/\/ipc\.localhost/);
     expect(sec.csp).not.toMatch(/unsafe-eval/);
-    expect(sec.devCsp).toMatch(/ws:\/\/localhost:1420/);
+    // Each app has its own dev port, and hot reload needs it in the dev CSP.
+    expect(sec.devCsp).toContain(`ws://${new URL(conf.build.devUrl).host}`);
   });
 
   it("refuses a plugin it cannot wire", () => {
