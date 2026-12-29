@@ -31,6 +31,20 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### The release workflow attaches installers itself
+
+`scripts/release.yml` passed installers between jobs as artifacts. A private
+repo's artifact storage is small and shared by the whole account, so a full one
+failed the build at its last step. Each system now uploads straight to the draft
+release. It also no longer picks up `linuxdeploy-*.AppImage`, Tauri's own Linux
+tools, which sit in the same folder.
+
+**Apps must:** nothing.
+**Apps adopt:** the `draft` job and the last two steps of `bundle`, in a private
+repo that builds for more than one system.
+
 ## 0.7.5 · 2026-12-29
 
 ### Changes
