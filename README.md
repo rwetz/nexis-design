@@ -15,7 +15,7 @@
 The design system for the **Nexis** family of Tauri desktop apps: OKLCH
 tokens, 22 themes and the engine that swaps them at runtime, ~70 React
 components, the motion vocabulary, borderless window chrome, the cursor set,
-eight app templates, and the rules that hold them together. It is the same
+nine app templates, and the rules that hold them together. It is the same
 layer [Nexis](https://github.com/rwetz/Nexis) itself is built on.
 
 ![Nexis Design: the gallery overview, Nexis Default, dark](docs/img/showcase-dark.png)
@@ -101,7 +101,7 @@ toolkit, and it does not try to.
 | `icon/` | `<Icon name="…" />`: 172 semantic names over Phosphor, five sizes, weight as state. The only module allowed to import an icon vendor. |
 | `lib/` | Platform facts and key labels, the motion constants, fuzzy matching, sorting, calendar dates, formatting. |
 | `assets/cursors/` | The "Tailless Smooth" cursor set, 29 PNGs. |
-| `templates/` | Dashboard, workbench, settings, explorer, console, wizard, minimal. |
+| `templates/` | Dashboard, workbench, settings, explorer, console, wizard, launcher, canvas, minimal. |
 | `gallery/` | The interactive gallery (`pnpm dev`). |
 
 ## Use
@@ -161,6 +161,7 @@ pnpm screenshots               # regenerate every image in this README from the 
 - [ASSETS.md](docs/ASSETS.md): cursors and icon export.
 - [BRANDING.md](docs/BRANDING.md): heptagram icon directions and app references.
 - [UI/UX tip review](docs/UI-UX-REVIEW.md): applicability and changes.
+- [BOUNCE.md](docs/BOUNCE.md): the springy feel from Canopy, planned as the family default
 - [ROADMAP.md](docs/ROADMAP.md): what "one design layer for the family"
   still needs.
 

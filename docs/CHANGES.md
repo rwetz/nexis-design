@@ -33,6 +33,48 @@ without a single glass control).
 
 ## Unreleased
 
+### Window glass no longer shows outside the rounded corners
+
+On Windows, with window glass on, the backdrop's colours showed in the four
+corners outside the 12px radius: it is `position: fixed`, so `#root` does not
+clip it. It now has the same radius (SCAFFOLD-ISSUES 41).
+
+**Apps must:** nothing.
+
+### `canvas` template and `CanvasStage`
+
+For an app whose one picture is the app: node graphs, trees, maps, boards.
+No template covered that shape; Canopy (a genre tree) needed it first.
+
+- **`canvas` template** (`new-app.sh <name> canvas`, gallery `#/app/canvas`):
+  a canvas that owns the window, floating glass tools, a details card, a
+  settings sheet, a first-run welcome, and a palette that reaches every node.
+- **`CanvasStage`**: pan with a glide, wheel and pinch zoom at the pointer,
+  item dragging, click and double click, keyboard, `fit` and `flyTo`. It draws
+  only when something changed. The maths is in `lib/camera` (`zoomAt`,
+  `fitCamera`, `flyCamera`, `screenToWorld`, `worldToScreen`).
+- **Rules:** RULES R4.12 (canvas apps).
+
+**Apps must:** nothing.
+
+**Apps adopt:** `CanvasStage` for a hand-written pan and zoom canvas.
+find: `addEventListener\("wheel"`, `onWheel=`
+
+### `KbdHint` labels are readable
+
+Its label was muted text at 70%, about 2.9:1 in light mode. It is plain muted
+text now (at least 4.5:1).
+
+**Apps must:** nothing.
+
+### New apps' dev security policy uses their own port
+
+`new-app.sh` left `devCsp` on `localhost:1420` whatever port the app got, so
+`pnpm tauri dev` could block its own dev server (SCAFFOLD-ISSUES 27).
+
+**Apps must:** nothing if `devCsp` in `src-tauri/tauri.conf.json` already names
+the port in `devUrl`; otherwise make them match.
+
 ### Icon `text-columns`
 
 Two columns of text lines (Phosphor's TextColumns), for a toggle that sets
