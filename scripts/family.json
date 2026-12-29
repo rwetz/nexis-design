@@ -24,6 +24,22 @@
     {
       "repo": "rwetz/nexis-press",
       "dir": "."
+    },
+    {
+      "repo": "rwetz/nexis-epoch",
+      "dir": "apps/desktop"
+    },
+    {
+      "repo": "rwetz/nexis-lumen",
+      "dir": "."
+    },
+    {
+      "repo": "rwetz/nexis-canopy",
+      "dir": "."
+    },
+    {
+      "repo": "rwetz/nexis-hub",
+      "dir": "."
     }
   ]
 }
