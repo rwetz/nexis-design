@@ -31,6 +31,77 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### The `nexis-family` crate, and releases Nexis Hub can install
+
+`crates/nexis-family` moved here from nexis-hub, which is private, so public
+apps can build with it. It is Rust only; nothing in the npm package changed.
+New apps start with it wired. The release template now attaches the installers
+themselves instead of a `.tar.gz` of them. The contract is [FAMILY.md](FAMILY.md).
+
+**Apps must:** nothing.
+
+**Apps adopt:** `nexis_family::shared_look` in `lib.rs`, and the
+`Collect the installers` step of `scripts/release.yml`.
+
+### `ErrorBoundary` compiles under `noImplicitOverride`
+
+Its lifecycle methods lacked `override`, so an app with that check on (Epoch)
+could not move past 0.1.
+
+**Apps must:** nothing.
+
+### Window glass no longer shows outside the rounded corners
+
+On Windows, with window glass on, the backdrop's colours showed in the four
+corners outside the 12px radius: it is `position: fixed`, so `#root` does not
+clip it. It now has the same radius (SCAFFOLD-ISSUES 41).
+
+**Apps must:** nothing.
+
+### `canvas` template and `CanvasStage`
+
+For an app whose one picture is the app: node graphs, trees, maps, boards.
+No template covered that shape; Canopy (a genre tree) needed it first.
+
+- **`canvas` template** (`new-app.sh <name> canvas`, gallery `#/app/canvas`):
+  a canvas that owns the window, floating glass tools, a details card, a
+  settings sheet, a first-run welcome, and a palette that reaches every node.
+- **`CanvasStage`**: pan with a glide, wheel and pinch zoom at the pointer,
+  item dragging, click and double click, keyboard, `fit` and `flyTo`. It draws
+  only when something changed. The maths is in `lib/camera` (`zoomAt`,
+  `fitCamera`, `flyCamera`, `screenToWorld`, `worldToScreen`).
+- **Rules:** RULES R4.12 (canvas apps).
+
+**Apps must:** nothing.
+
+**Apps adopt:** `CanvasStage` for a hand-written pan and zoom canvas.
+find: `addEventListener\("wheel"`, `onWheel=`
+
+### `KbdHint` labels are readable
+
+Its label was muted text at 70%, about 2.9:1 in light mode. It is plain muted
+text now (at least 4.5:1).
+
+**Apps must:** nothing.
+
+### New apps' dev security policy uses their own port
+
+`new-app.sh` left `devCsp` on `localhost:1420` whatever port the app got, so
+`pnpm tauri dev` could block its own dev server (SCAFFOLD-ISSUES 27).
+
+**Apps must:** nothing if `devCsp` in `src-tauri/tauri.conf.json` already names
+the port in `devUrl`; otherwise make them match.
+
+### Icon `text-columns`
+
+Two columns of text lines (Phosphor's TextColumns), for a toggle that sets
+text in columns. `columns` draws two panes, a window layout; this draws a
+printed page. From BibleLM's two-columns button (APP-FINDINGS 18).
+
+**Apps must:** nothing.
+
 ## 0.7.4 · 2026-12-09
 
 ### Changes

@@ -127,6 +127,15 @@ const SHOTS = [
     },
   },
   { name: "app-launcher", route: "app/launcher", q: { mode: "dark" } },
+  {
+    name: "app-canvas",
+    route: "app/canvas",
+    q: { mode: "dark" },
+    act: async (p) => {
+      await p.getByRole("button", { name: "Start exploring" }).click();
+      await p.waitForTimeout(300);
+    },
+  },
   { name: "app-minimal", route: "app/minimal", q: { mode: "dark" } },
 ];
 

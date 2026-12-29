@@ -5,7 +5,7 @@
 #   scripts/new-app.sh <name> [template] [dir] [--with plugin,plugin] [--glass material]
 #
 #   name      package name, e.g. nexis-pulse (family apps are nexis-<thing>)
-#   template  dashboard | workbench | settings | settings-deep | explorer | console | wizard | launcher | minimal
+#   template  dashboard | workbench | settings | settings-deep | explorer | console | wizard | launcher | canvas | minimal
 #             (default: minimal)
 #   dir       where to create it (default: ../<name>, next to this checkout)
 #   --with    Tauri plugins to wire end to end (npm dep, Cargo dep, lib.rs,
@@ -60,7 +60,7 @@ case "$glass" in
 esac
 case "$template" in
   settings-deep) src="$here/templates/settings.tsx" ;;
-  dashboard|workbench|settings|explorer|console|wizard|launcher|minimal) src="$here/templates/$template.tsx" ;;
+  dashboard|workbench|settings|explorer|console|wizard|launcher|canvas|minimal) src="$here/templates/$template.tsx" ;;
   *) echo "error: unknown template '$template'" >&2; exit 1 ;;
 esac
 if [[ "$template" == "minimal" ]]; then
@@ -381,7 +381,7 @@ if (source.includes("<AppLogo")) {
   source = source.replace(/^import /m, 'import { AppLogo } from "./AppLogo";\nimport ');
 }
 if (template === "settings-deep") source = source.replace("deep = false", "deep = true");
-source = source.replace('const APP_NAME = "My Launcher";', `const APP_NAME = ${JSON.stringify(display)};`);
+source = source.replace(/const APP_NAME = "My (?:Launcher|Canvas)";/, `const APP_NAME = ${JSON.stringify(display)};`);
 writeFileSync(path, source);
 JS
 
@@ -390,6 +390,12 @@ cp "$here/scripts/release.yml" "$dir/.github/workflows/release.yml"
 
 # ── src-tauri ───────────────────────────────────────────────────────────────
 crate="$(echo "$name" | tr '-' '_')"
+# Nexis Hub's shared look and recent work (docs/FAMILY.md).
+if [[ -n "${NEXIS_PATH:-}" ]]; then
+  family="path = \"$nexis_abs/crates/nexis-family\""
+else
+  family='git = "https://github.com/rwetz/nexis-design", branch = "main"'
+fi
 cat > "$dir/src-tauri/Cargo.toml" <<TOML
 [package]
 name = "$name"
@@ -407,6 +413,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-os = "2"
 serde = { version = "1", features = ["derive"] }
+nexis-family = { $family, features = ["tauri"] }
 TOML
 
 { header "//"; cat <<'RS'
@@ -464,6 +471,8 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_os::init())
+        // Start in the look Nexis Hub shares, if it shares one.
+        .plugin(nexis_family::shared_look("__STORAGE_KEY__"))
         // Every #[tauri::command] must be listed here, or invoke() fails at
         // runtime. `nexis-design-check` compares this list with the frontend.
         .invoke_handler(tauri::generate_handler![commands::app_info])
@@ -471,7 +480,7 @@ pub fn run() {
         .expect("error while running tauri application");
 }
 RS
-} > "$dir/src-tauri/src/lib.rs"
+} | sed "s/__STORAGE_KEY__/$name/" > "$dir/src-tauri/src/lib.rs"
 
 cat > "$dir/src-tauri/src/commands.rs" <<'RS'
 // The app's Rust commands. Each is `#[tauri::command]`, takes owned/serde
@@ -514,7 +523,7 @@ cat > "$dir/src-tauri/tauri.conf.json" <<JSON
     "windows": [{ "label": "main", $window_base, "titleBarStyle": "Overlay", "hiddenTitle": true }],
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'",
-      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:1420 http://localhost:1420 ipc: http://ipc.localhost asset: http://asset.localhost"
+      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:$port http://localhost:$port ipc: http://ipc.localhost asset: http://asset.localhost"
     }
   },
   "bundle": { "active": true, "targets": "all", "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"] }

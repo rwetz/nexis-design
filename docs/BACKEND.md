@@ -112,6 +112,10 @@ import, including ones `--with` does not know.
 | `updater` | its config (`pubkey`, `endpoints` under `plugins.updater`) is required at startup: registering it without a signing key panics the app on launch. Generate a key (`pnpm tauri signer generate`), then add all four edits and the config together |
 | `autostart`, `single-instance`, `deep-link` | initialised with arguments or before the other plugins; follow the plugin's page |
 
+`nexis-family` is not one of these: it is this repo's own crate
+(`crates/nexis-family`), already in every scaffolded app. It starts the app in
+the look Nexis Hub shares and records recent work: [FAMILY.md](FAMILY.md).
+
 Everything else in the Tauri plugin set follows the four-place rule;
 `nexis-design-check` will tell you which place you missed.
 

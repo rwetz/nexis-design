@@ -404,6 +404,21 @@ only in a `workbench` app whose items are where you work (chats, files).
 Seven places at most; each a noun with its icon (`home`, `gamepad` or
 `library`, `search`, `settings`), never the grid glyph for a collection.
 
+**R4.12 Canvas apps.** An app whose one picture is the app (a node graph, a
+tree, a map, a board) uses `CanvasStage` and starts from the `canvas`
+template.
+
+- **The canvas owns the body.** No sidebar and no toolbar row: tools float
+  over it as glass (R6.9), and the selection's details are one glass card.
+- **Reachable without a pointer.** The canvas is one element to a screen
+  reader, so everything it draws that can be opened is also a palette
+  command ("Go to ..."), and Fit is one key.
+- **It rests.** `draw` returns true only while something moves. No endless
+  drift: it costs battery, and every glass surface over it is filtered again
+  on each frame. Reduced motion lands flights and springs at once.
+- **Labels hold their size on screen** and leave when there is no room,
+  rather than scaling with the picture. Look.
+
 ---
 
 ## 5. Overlays: which one
@@ -725,6 +740,10 @@ icon stays regular until it is selected and fills.
 ---
 
 ## 8. Motion
+
+**Planned change:** Ryan wants Canopy's springy feel as the family default. The
+recipe and what it would change here are in [BOUNCE.md](BOUNCE.md). Until it lands,
+this section stands.
 
 R7 of AGENTS.md stands (motion marks events; live data never animates). In
 addition:

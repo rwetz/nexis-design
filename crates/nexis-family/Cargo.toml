@@ -1,0 +1,15 @@
+[package]
+name = "nexis-family"
+version = "0.1.0"
+edition = "2021"
+description = "What Nexis apps share on one machine: the look Hub publishes, and each app's recent work."
+
+[features]
+# The `shared_look` Tauri plugin. Apps turn it on; Hub's own logic doesn't need it.
+tauri = ["dep:tauri"]
+
+[dependencies]
+dirs = "6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", optional = true, default-features = false }

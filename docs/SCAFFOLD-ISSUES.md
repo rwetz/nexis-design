@@ -129,3 +129,33 @@ Found while rebuilding the UI as a shop (rail nav, search pill, shelves, cart).
 | 35 | Gap | Icon picks were unclear in the first pass: `tools` reads as a briefcase, the `nexis` glyph at button size reads as a gear, and the set has no sliders/adjust or palette icon, so "Controls" and "Palette" tabs fall back to near misses (`gauge`, `brush`). | Add `sliders` and `palette` icons, and a cheat-sheet table of "idea -> icon" for common app actions (open, save, export, share, presets). |
 | 36 | Docs | Content placed between `PanelSection`s in an inspector (a bare button row) is wider than the sections around it, because the section owns the inset. Easy to miss until someone looks. | Note in the cheat sheet that everything in an inspector goes inside a `PanelSection` (or give `PanelSection` an untitled form). |
 | 37 | Bug | `GlassScope glass={false}` does not make a `Dialog` solid when window glass is on: `styles/glass.css` styles every `[data-slot="dialog-content"]` (and select, popover, sheet) under `html[data-glass-chrome]` with `!important`, so the solid branch of `DialogContent` still renders at 55% with blur. Text dialogs over a bright scene stay hard to read. nexis-lumen works around it with a `data-solid` attribute and an override in `styles.css`. | Scope the glass.css rule to glass surfaces only (a `data-glass-surface` attribute set by `GlassDialogContent` and friends), so the solid branch stays solid. Then remove the Lumen override. |
+
+Fixed 2026-12-28: 27 (`devCsp` takes the app's port).
+
+## nexis-canopy (canvas, 2026-12-28)
+
+First app from the `canvas` template, scaffolded with `NEXIS_PATH`. `pnpm
+install` and `pnpm verify` were clean apart from the `command-dynamic` warning
+(28 under Stipple). `pnpm tauri dev` was not run.
+
+| # | Kind | Issue | Suggested fix |
+|---|---|---|---|
+| 38 | Gap | No template fitted a zoomable canvas app. Fixed: the `canvas` template and `CanvasStage`. | Done |
+| 39 | Bug | `SettingRow` goes to one column by the window's width, so in a `Sheet` (384px) on a wide window its label and control overlap. The `canvas` template works around it with `className="grid-cols-1"`. | Make the row follow its container (a container query) instead of `max-sm:`. |
+| 40 | Test | The scaffold tests in `test/design-check.test.ts` skip on Windows, so a new template is only checked for real in CI. | Run them through Git Bash when it is present. |
+| 41 | Bug | First desktop run, Windows 11: `GlassBackdrop` colours showed outside the four rounded corners. It is `position: fixed`, so the mask on `#root` does not clip it. Probably also what 33 saw. | Fixed in `styles/globals.css`: the backdrop gets the window radius. |
+| 42 | Bug | Open. On Windows and Linux (`data-chrome="borderless"`) `#root` has an opaque `--background`, which paints over the backdrop (`z-index: -1`), so window glass shows no backdrop: only the corners of 41 gave it away. The browser gallery is not borderless, so it looks right there. | Make `#root` transparent while `data-glass-chrome` is set. It changes how every app with window glass looks, so decide by eye first; a canvas app may want `glassChrome="off"` or a plain backdrop. |
+| 43 | Bug | Open. The Glass setting (Off, Clear, Regular, Frosted, Tinted) changes nothing in an app whose whole window is a canvas: it styles the window backdrop, which the canvas covers, while `GlassToolbar`, `GlassPanel` and `GlassSegmented` always use their own fill. A user picks Clear and sees no change. | Canopy gives floating glass a fill and blur per choice in `src/styles.css` (its "Glass" part). Move that into `styles/glass.css`, then into the other apps with glass over a scene. |
+
+## nexis-hub (launcher, 2026-12-28)
+
+| # | Kind | Issue | Fix in nexis-design |
+|---|---|---|---|
+| HUB-1 | Bug | Open. `scripts/release.yml` attaches one `desktop-<os>.tar.gz` per system instead of the installers, so a release has nothing a person can double-click and Hub finds no installer. Lumen and Canopy carry this copy. | Upload the files under `bundle/` themselves (`nsis/*-setup.exe`, `msi/*.msi`, `dmg`, `deb`, `rpm`, `appimage`). Hub's `.github/workflows/release.yml` has the change; it has not run yet. |
+| HUB-2 | Bug | Open. `pnpm look` with no URL opens port 1420, but each app has its own port since #21. | Read the port from the app's `vite.config.ts`, or have `new-app.sh` write the URL into the `look` script. |
+| HUB-3 | Bug | Open. On Windows without Playwright's Chromium, `pnpm look` fails and prints every folder on PATH. It works with `CHROMIUM` set to Edge. | Try the standard Edge and Chrome install paths in `bin/chromium-path.mjs`, and shorten the message. |
+| HUB-4 | Minor | Open. A fresh app logs a 404 for `/favicon.ico`, which `pnpm look` counts as an error. | `<link rel="icon" href="data:," />` in the generated `index.html`. |
+| HUB-5 | Gap | Open. The `launcher` template assumes the item runs inside the window. An app that opens other programs deletes the running view, the pause menu and the key bindings. | Say so in the template's header, or add a recipe. |
+| HUB-6 | Look | Open. Covers drawn from `--chart-*` are grey in the default theme. Hub uses the `--terminal-ansi-*` hues. | Do the same in the template's `Art`. |
+| HUB-7 | Gap | Open. Hub left the `launcher` template: its sidebar, cards and pages read as a game library. | For a launcher of programs, start from Hub's shelf (`src/app/Shelf.tsx`, `places.ts`). |
+| HUB-8 | Look | Open. In light mode the glass (`--glass-base`) turns grey over a coloured background. Hub overrides it in `styles.css`. | Mix light glass from `--popover` in `globals.css`. |

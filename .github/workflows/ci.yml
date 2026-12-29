@@ -27,6 +27,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm typecheck
+      - run: cargo test --manifest-path crates/nexis-family/Cargo.toml
       - run: pnpm test
       - run: pnpm build
       - run: node bin/nexis-design.mjs theme new ci-demo --hue 258 --out "$RUNNER_TEMP/ci-demo.ts"
@@ -49,6 +50,7 @@ jobs:
           - { os: ubuntu-24.04, template: settings-deep, flags: "--cargo" }
           - { os: ubuntu-24.04, template: console, flags: "" }
           - { os: ubuntu-24.04, template: wizard, flags: "" }
+          - { os: ubuntu-24.04, template: canvas, flags: "" }
           - { os: ubuntu-24.04, template: explorer, flags: "--cargo --smoke" }
           - { os: ubuntu-24.04, template: minimal, flags: "--cargo" }
           - { os: macos-latest, template: minimal, flags: "--cargo" }

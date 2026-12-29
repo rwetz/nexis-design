@@ -64,6 +64,7 @@ the rev is pushed; to work against a local checkout use
 | `console` | filtered virtual log · follow-tail · level toggles · command prompt · job chip | log viewers, REPLs, job runners, serial monitors, chat transcripts |
 | `wizard` | centred steps · validated pages · progress · done | installers, onboarding, setup and export flows |
 | `launcher` | sidebar · library (hero, tabs, search, cover grid) · item page (hero, launch button, tabs) · running view with a pause menu | game launchers, app and plugin stores with installs, media libraries, emulator front ends, model managers |
+| `canvas` | one zoomable, draggable canvas that owns the window · floating glass tools · details card · settings · welcome | node graphs, trees, mind maps, maps, boards: one picture that is the app |
 | `minimal` | title bar · one view · status bar · palette | one-screen utilities and quick-action palettes |
 
 **No template fits? Ask first.** If the app's shape matches no row above and
@@ -344,6 +345,10 @@ export default function App() {
 <LaunchButton state={{ kind: "installing", stage: "Unpacking", frac: 0.42 }} onInstall={install} onPlay={play} labels?={{ play: "Open" }} />   // checking | install | installing | play | resume
 <PauseMenu title="Ridge" subtitle="Seed 11" onResume={resume} items={[{ id: "resume", label: "Resume", icon: "play", hint: "Esc", run: resume },
   { id: "keys", label: "Controls", icon: "keyboard", page: <KeybindTable …/> }, { id: "quit", label: "Quit", exit: true, run: quit }]} />   // inside a `relative` view
+// A zoomable, draggable canvas (RULES R4.12); start from the `canvas` template
+<CanvasStage ref={stage} label="Map" draw={(ctx, { camera, dt }) => stillMoving} bounds={() => ({ minX: 0, minY: 0, maxX: 800, maxY: 600 })}
+  hitTest?={(p) => id | null} onSelect?={setId} onOpen?={fly} onHover?={setHover} onDragItem?={(id, to, phase) => …} onZoom?={setZoom} insets?={{ bottom: 72 }} />
+stage.current?.zoomBy(1.4)  .fit()  .flyTo(bounds)  .redraw()  .toScreen(p)   // StageHandle
 <KeybindTable actions={keyActions([{ label: "Move", keys: ["W", "A", "S", "D"] }])} bindings={b} onChange={setB} compact? layout?="grid" />   // keyRemap(b) -> { map, blocked } for your key handler
 <MediaList label="Games" rows={items} rowKey={(i) => i.id} art={(i) => <CoverArt src={i.art} />} title={(i) => i.title} subtitle?={(i) => i.tagline}
   columns={[{ key: "status", header: "Status", width: "8rem", hideBelow?: "md|lg|xl", cell: (i) => <StatusDot tone="info" /> }]} onOpen={open} action?={(i) => <Button size="sm">Play</Button>} />

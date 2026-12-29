@@ -8,7 +8,7 @@ description: Scaffold and build a Tauri desktop app with @nexis/design (React 19
 @nexis/design is the design system of the Nexis family of Tauri apps.
 AGENTS.md (repo root) is the contract, docs/RULES.md the numbered rules,
 docs/BACKEND.md the Rust half; this skill is the procedure. The scaffold
-output is verified: all seven templates build, and `nexis-design-check`
+output is verified: all the templates build, and `nexis-design-check`
 passes on each.
 
 ## 1. Choose a template from the app's shape
@@ -22,6 +22,7 @@ passes on each.
 | records to search, filter, sort, page and inspect | `explorer` |
 | a stream of lines and a command prompt | `console` |
 | a linear sequence of steps | `wizard` |
+| one zoomable, draggable picture: a graph, tree, map or board | `canvas` |
 | one small screen, or a launcher | `minimal` |
 
 If none fits, pick the closest and use AGENTS.md §1 "Recipes" (chat, file

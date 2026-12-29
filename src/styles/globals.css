@@ -370,6 +370,9 @@ html[data-chrome="borderless"] #settings-root {
   overflow: hidden;
   background: var(--background);
 }
+/* The backdrop is position: fixed, so #root's mask does not clip it either:
+ * without this its colours show outside the four corners. */
+html[data-chrome="borderless"] .nexis-glass-backdrop,
 html[data-chrome="borderless"] .nexis-bg-surface {
   border-radius: 12px;
 }
