@@ -45,6 +45,13 @@ themselves instead of a `.tar.gz` of them. The contract is [FAMILY.md](FAMILY.md
 **Apps adopt:** `nexis_family::shared_look` in `lib.rs`, and the
 `Collect the installers` step of `scripts/release.yml`.
 
+### `ErrorBoundary` compiles under `noImplicitOverride`
+
+Its lifecycle methods lacked `override`, so an app with that check on (Epoch)
+could not move past 0.1.
+
+**Apps must:** nothing.
+
 ## 0.7.4 · 2026-12-09
 
 ### Changes
