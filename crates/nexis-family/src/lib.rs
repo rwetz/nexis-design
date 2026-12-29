@@ -61,6 +61,12 @@ impl Look {
         values.hash(&mut h);
         Self { id: format!("{:016x}", h.finish()), values }
     }
+
+    /// Only these of its values, for an app with themes of its own.
+    pub fn only(mut self, keys: &[&str]) -> Self {
+        self.values.retain(|k, _| keys.contains(&k.as_str()));
+        Self::new(self.values)
+    }
 }
 
 pub fn read_look(dir: &Path) -> Option<Look> {
@@ -98,9 +104,16 @@ pub fn look_script(storage_key: &str, look: &Look) -> String {
 /// `ThemeProvider` `storageKey`. Read once, at launch.
 #[cfg(feature = "tauri")]
 pub fn shared_look<R: tauri::Runtime>(storage_key: &str) -> tauri::plugin::TauriPlugin<R> {
+    shared_look_only(storage_key, &LOOK_KEYS)
+}
+
+/// [`shared_look`], taking only `keys` (of [`LOOK_KEYS`]): an app whose themes
+/// are its own leaves out `theme` and the glass.
+#[cfg(feature = "tauri")]
+pub fn shared_look_only<R: tauri::Runtime>(storage_key: &str, keys: &[&str]) -> tauri::plugin::TauriPlugin<R> {
     let script = family_dir()
         .and_then(|d| read_look(&d))
-        .map(|look| look_script(storage_key, &look))
+        .map(|look| look_script(storage_key, &look.only(keys)))
         .unwrap_or_default();
     tauri::plugin::Builder::new("nexis-family").js_init_script(script).build()
 }
@@ -193,6 +206,7 @@ mod tests {
         let values = [("mode", "dark"), ("evil", "x")].map(|(k, v)| (k.to_string(), v.to_string()));
         let look = Look::new(values.into());
         assert_eq!(look.values.len(), 1);
+        assert!(look.clone().only(&["theme"]).values.is_empty());
         write_look(&tmp.0, Some(&look)).unwrap();
         assert_eq!(read_look(&tmp.0), Some(look));
         write_look(&tmp.0, None).unwrap();

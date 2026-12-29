@@ -22,6 +22,9 @@ At launch the plugin copies `look.json` into the webview's storage before the
 app reads it. Each look is applied once: a theme picked inside the app
 afterwards stays until the shared look changes.
 
+An app with themes of its own (BibleLM) takes only what suits it:
+`shared_look_only("biblelm", &["mode", "contrast", "ui-size", "ui-adjust"])`.
+
 Nexis keeps its theme in its own settings store, not in `ThemeProvider`, so it
 needs its own reader (`nexis_family::read_look`).
 
