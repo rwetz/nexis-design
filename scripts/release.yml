@@ -27,19 +27,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: pnpm install --frozen-lockfile
       - run: pnpm tauri build
-      - name: Archive the bundle directory
+      # The installers themselves, not an archive: Nexis Hub installs from
+      # `_x64-setup.exe` and `_x64_en-US.msi` (docs/FAMILY.md).
+      - name: Collect the installers
         shell: bash
-        env:
-          ARCHIVE_NAME: desktop-${{ matrix.os }}.tar.gz
         run: |
-          bundle="src-tauri/target/release/bundle"
-          test -d "$bundle"
-          test -n "$(find "$bundle" -type f -print -quit)"
-          tar -czf "$ARCHIVE_NAME" -C "$bundle" .
+          mkdir installers
+          find src-tauri/target/release/bundle -type f \( -name '*-setup.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} installers/ \;
+          test -n "$(ls installers)"
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}
-          path: desktop-${{ matrix.os }}.tar.gz
+          path: installers/*
           if-no-files-found: error
 
   release:
@@ -53,14 +52,14 @@ jobs:
         with:
           path: bundles
           merge-multiple: true
-      - name: Attach bundle archives to a draft release
+      - name: Attach the installers to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" bundles/*.tar.gz --clobber
+            gh release upload "$RELEASE_TAG" bundles/* --clobber
           else
-            gh release create "$RELEASE_TAG" bundles/*.tar.gz --draft --verify-tag --generate-notes
+            gh release create "$RELEASE_TAG" bundles/* --draft --verify-tag --generate-notes
           fi

@@ -27,6 +27,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm typecheck
+      - run: cargo test --manifest-path crates/nexis-family/Cargo.toml
       - run: pnpm test
       - run: pnpm build
       - run: node bin/nexis-design.mjs theme new ci-demo --hue 258 --out "$RUNNER_TEMP/ci-demo.ts"

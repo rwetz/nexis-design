@@ -390,6 +390,12 @@ cp "$here/scripts/release.yml" "$dir/.github/workflows/release.yml"
 
 # ── src-tauri ───────────────────────────────────────────────────────────────
 crate="$(echo "$name" | tr '-' '_')"
+# Nexis Hub's shared look and recent work (docs/FAMILY.md).
+if [[ -n "${NEXIS_PATH:-}" ]]; then
+  family="path = \"$nexis_abs/crates/nexis-family\""
+else
+  family='git = "https://github.com/rwetz/nexis-design", branch = "main"'
+fi
 cat > "$dir/src-tauri/Cargo.toml" <<TOML
 [package]
 name = "$name"
@@ -407,6 +413,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-os = "2"
 serde = { version = "1", features = ["derive"] }
+nexis-family = { $family, features = ["tauri"] }
 TOML
 
 { header "//"; cat <<'RS'
@@ -464,6 +471,8 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_os::init())
+        // Start in the look Nexis Hub shares, if it shares one.
+        .plugin(nexis_family::shared_look("__STORAGE_KEY__"))
         // Every #[tauri::command] must be listed here, or invoke() fails at
         // runtime. `nexis-design-check` compares this list with the frontend.
         .invoke_handler(tauri::generate_handler![commands::app_info])
@@ -471,7 +480,7 @@ pub fn run() {
         .expect("error while running tauri application");
 }
 RS
-} > "$dir/src-tauri/src/lib.rs"
+} | sed "s/__STORAGE_KEY__/$name/" > "$dir/src-tauri/src/lib.rs"
 
 cat > "$dir/src-tauri/src/commands.rs" <<'RS'
 // The app's Rust commands. Each is `#[tauri::command]`, takes owned/serde

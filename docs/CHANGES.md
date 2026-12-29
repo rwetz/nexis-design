@@ -31,6 +31,20 @@ something apps build themselves, and backfill it when an app is found
 without one (0.6.0's glass shipped with none, and Nexis took the release
 without a single glass control).
 
+## Unreleased
+
+### The `nexis-family` crate, and releases Nexis Hub can install
+
+`crates/nexis-family` moved here from nexis-hub, which is private, so public
+apps can build with it. It is Rust only; nothing in the npm package changed.
+New apps start with it wired. The release template now attaches the installers
+themselves instead of a `.tar.gz` of them. The contract is [FAMILY.md](FAMILY.md).
+
+**Apps must:** nothing.
+
+**Apps adopt:** `nexis_family::shared_look` in `lib.rs`, and the
+`Collect the installers` step of `scripts/release.yml`.
+
 ## 0.7.4 · 2026-12-09
 
 ### Changes
