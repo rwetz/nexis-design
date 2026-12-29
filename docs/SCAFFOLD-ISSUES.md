@@ -151,7 +151,7 @@ install` and `pnpm verify` were clean apart from the `command-dynamic` warning
 
 | # | Kind | Issue | Fix in nexis-design |
 |---|---|---|---|
-| HUB-1 | Bug | Open. `scripts/release.yml` attaches one `desktop-<os>.tar.gz` per system instead of the installers, so a release has nothing a person can double-click and Hub finds no installer. Lumen and Canopy carry this copy. | Upload the files under `bundle/` themselves (`nsis/*-setup.exe`, `msi/*.msi`, `dmg`, `deb`, `rpm`, `appimage`). Hub's `.github/workflows/release.yml` has the change; it has not run yet. |
+| HUB-1 | Bug | `scripts/release.yml` attached one `desktop-<os>.tar.gz` per system instead of the installers, so a release had nothing a person could double-click and Hub found no installer. | Fixed in 0.7.5: it attaches the installers themselves. |
 | HUB-2 | Bug | Open. `pnpm look` with no URL opens port 1420, but each app has its own port since #21. | Read the port from the app's `vite.config.ts`, or have `new-app.sh` write the URL into the `look` script. |
 | HUB-3 | Bug | Open. On Windows without Playwright's Chromium, `pnpm look` fails and prints every folder on PATH. It works with `CHROMIUM` set to Edge. | Try the standard Edge and Chrome install paths in `bin/chromium-path.mjs`, and shorten the message. |
 | HUB-4 | Minor | Open. A fresh app logs a 404 for `/favicon.ico`, which `pnpm look` counts as an error. | `<link rel="icon" href="data:," />` in the generated `index.html`. |
@@ -159,3 +159,5 @@ install` and `pnpm verify` were clean apart from the `command-dynamic` warning
 | HUB-6 | Look | Open. Covers drawn from `--chart-*` are grey in the default theme. Hub uses the `--terminal-ansi-*` hues. | Do the same in the template's `Art`. |
 | HUB-7 | Gap | Open. Hub left the `launcher` template: its sidebar, cards and pages read as a game library. | For a launcher of programs, start from Hub's shelf (`src/app/Shelf.tsx`, `places.ts`). |
 | HUB-8 | Look | Open. In light mode the glass (`--glass-base`) turns grey over a coloured background. Hub overrides it in `styles.css`. | Mix light glass from `--popover` in `globals.css`. |
+| HUB-9 | Bug | The release template passed installers through artifact storage. For private repos that is small and shared by the account, so a full one failed Stipple's build at its last step. | Fixed: each system uploads to the draft release itself. |
+| HUB-10 | Bug | `find … *.AppImage` also attached `linuxdeploy-*.AppImage`, Tauri's own tools, to Canopy's release. | Fixed: the template leaves them out. |
