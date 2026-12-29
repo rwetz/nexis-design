@@ -12,6 +12,7 @@ import { fuzzyFilter, fuzzyMatch } from "../src/lib/fuzzy";
 import { compareValues, nextSort, sortRows } from "../src/lib/sort";
 import { formatBytes, formatCompact, formatDelta } from "../src/lib/format";
 import { formatElapsed } from "../src/lib/duration";
+import { fitCamera, flyCamera, screenToWorld, worldToScreen, zoomAt } from "../src/lib/camera";
 import { fetchJson, MissingDataError } from "../src/lib/fetch";
 import { findSettings, locateSetting, type SettingsChapter } from "../src/lib/settings-registry";
 import { filterCount, rangeBounds } from "../src/components/ui/filter-panel";
@@ -244,6 +245,49 @@ describe("tiltFor", () => {
     expect(tiltFor(-40, 500, 100, 100, 9)).toEqual(tiltFor(0, 100, 100, 100, 9));
     expect(Object.values(tiltFor(10, 10, 0, 0)).every(Number.isFinite)).toBe(true);
     expect(tiltFor(0, 0, 100, 100, 0)).toMatchObject({ rx: 0, ry: 0 });
+  });
+});
+
+describe("camera", () => {
+  const size = { width: 800, height: 600 };
+  const limits = { min: 0.1, max: 8 };
+  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    expect(a.x).toBeCloseTo(b.x, 6);
+    expect(a.y).toBeCloseTo(b.y, 6);
+  };
+
+  it("zooms about the pointer, also when the limit cuts the zoom short", () => {
+    const cam = { x: 40, y: -25, k: 1.5 };
+    const at = { x: 620, y: 90 };
+    const under = screenToWorld(at, cam, size);
+    for (const f of [1.3, 0.5, 100, 0.0001]) {
+      const next = zoomAt(cam, size, at, f, limits);
+      expect(next.k).toBeGreaterThanOrEqual(limits.min);
+      expect(next.k).toBeLessThanOrEqual(limits.max);
+      near(worldToScreen(under, next, size), at);
+    }
+  });
+
+  it("fits bounds inside the insets", () => {
+    const b = { minX: 100, minY: 100, maxX: 500, maxY: 300 };
+    const cam = fitCamera(b, size, limits, { right: 300, top: 40 });
+    const a = worldToScreen({ x: b.minX, y: b.minY }, cam, size);
+    const z = worldToScreen({ x: b.maxX, y: b.maxY }, cam, size);
+    expect(a.x).toBeGreaterThanOrEqual(-1e-6);
+    expect(a.y).toBeGreaterThanOrEqual(40 - 1e-6);
+    expect(z.x).toBeLessThanOrEqual(500 + 1e-6);
+    expect(z.y).toBeLessThanOrEqual(600 + 1e-6);
+  });
+
+  it("flies from one camera to the other without leaving the range between them", () => {
+    const a = { x: 0, y: 0, k: 0.5 };
+    const b = { x: 100, y: 50, k: 4 };
+    expect(flyCamera(a, b, 0)).toEqual(a);
+    expect(flyCamera(a, b, 1)).toEqual(b);
+    const mid = flyCamera(a, b, 0.5);
+    expect(mid.k).toBeCloseTo(Math.sqrt(2), 6);
+    expect(mid.x).toBeGreaterThan(0);
+    expect(mid.x).toBeLessThan(100);
   });
 });
 

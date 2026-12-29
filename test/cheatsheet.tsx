@@ -22,7 +22,7 @@ import {
   SettingRow, SettingsGroup, SettingsPage, SettingsTree, settingsTreeNodes, type SettingsChapter, ThumbnailCard, ThumbnailGrid,
   CardTilt, CollectionCard, DonutChart, NexisMark, ProportionBar, SkeletonCard, SkeletonGroup, SkeletonRow, SkeletonText,
   LiquidGlass, GlassToolbar, GlassToolbarButton, GlassButton, GlassContextMenu, GlassContextMenuTrigger, GlassContextMenuContent, GlassContextMenuItem, GlassTintControl, InterfaceSizeControl,
-  CoverArt, HeroFact, MediaList, keyActions, type KeyBindings, KeybindTable, keyRemap, LaunchButton, MediaHero, PauseMenu,
+  CoverArt, HeroFact, MediaList, keyActions, type KeyBindings, KeybindTable, keyRemap, LaunchButton, MediaHero, PauseMenu, CanvasStage,
 } from "../src";
 
 type Row = { id: string; name: string; rps: number };
@@ -145,6 +145,7 @@ export function Cheatsheet() {
         actions={<LaunchButton state={{ kind: "play" }} onInstall={() => {}} onPlay={() => {}} />} meta={<HeroFact label="Last played" value="Today" />} variant="page" />
       <LaunchButton state={{ kind: "installing", stage: "Unpacking", frac: 0.42 }} onInstall={() => {}} onPlay={() => {}} labels={{ play: "Open" }} />
       <div className="relative h-96">
+        <CanvasStage label="Map" draw={() => false} bounds={() => ({ minX: 0, minY: 0, maxX: 800, maxY: 600 })} hitTest={() => null} insets={{ bottom: 72 }} />
         <PauseMenu title="Ridge" subtitle="Seed 11" onResume={() => {}} items={[
           { id: "resume", label: "Resume", icon: "play", hint: "Esc", run: () => {} },
           { id: "keys", label: "Controls", icon: "keyboard", page: <KeybindTable actions={keyActions([{ label: "Move", keys: ["W", "A", "S", "D"] }])} bindings={keys} onChange={setKeys} compact /> },

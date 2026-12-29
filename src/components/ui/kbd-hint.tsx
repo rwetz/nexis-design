@@ -22,7 +22,7 @@ export function KbdHint({ keys, label, className }: Props) {
   return (
     <span
       className={cn(
-        "animate-in fade-in slide-in-from-bottom-0.5 duration-200 inline-flex items-center gap-1 text-micro text-muted-foreground/70",
+        "animate-in fade-in slide-in-from-bottom-0.5 duration-200 inline-flex items-center gap-1 text-micro text-muted-foreground",
         className,
       )}
     >

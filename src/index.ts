@@ -117,6 +117,7 @@ export * from "./components/ui/media-list";
 export * from "./components/ui/cover-art";
 export * from "./components/ui/launch-button";
 export * from "./components/ui/pause-menu";
+export * from "./components/ui/canvas-stage";
 export * from "./components/ui/keybind";
 export * from "./components/ui/filter-panel";
 export * from "./components/ui/settings-tree";
@@ -147,6 +148,7 @@ export * from "./lib/format";
 export * from "./lib/sort";
 export * from "./lib/fuzzy";
 export * from "./lib/fetch";
+export * from "./lib/camera";
 export * from "./lib/settings-registry";
 
 export { useLoad, type Load } from "./lib/use-load";

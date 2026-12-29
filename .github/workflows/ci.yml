@@ -50,6 +50,7 @@ jobs:
           - { os: ubuntu-24.04, template: settings-deep, flags: "--cargo" }
           - { os: ubuntu-24.04, template: console, flags: "" }
           - { os: ubuntu-24.04, template: wizard, flags: "" }
+          - { os: ubuntu-24.04, template: canvas, flags: "" }
           - { os: ubuntu-24.04, template: explorer, flags: "--cargo --smoke" }
           - { os: ubuntu-24.04, template: minimal, flags: "--cargo" }
           - { os: macos-latest, template: minimal, flags: "--cargo" }

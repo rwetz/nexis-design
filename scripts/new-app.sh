@@ -5,7 +5,7 @@
 #   scripts/new-app.sh <name> [template] [dir] [--with plugin,plugin] [--glass material]
 #
 #   name      package name, e.g. nexis-pulse (family apps are nexis-<thing>)
-#   template  dashboard | workbench | settings | settings-deep | explorer | console | wizard | launcher | minimal
+#   template  dashboard | workbench | settings | settings-deep | explorer | console | wizard | launcher | canvas | minimal
 #             (default: minimal)
 #   dir       where to create it (default: ../<name>, next to this checkout)
 #   --with    Tauri plugins to wire end to end (npm dep, Cargo dep, lib.rs,
@@ -60,7 +60,7 @@ case "$glass" in
 esac
 case "$template" in
   settings-deep) src="$here/templates/settings.tsx" ;;
-  dashboard|workbench|settings|explorer|console|wizard|launcher|minimal) src="$here/templates/$template.tsx" ;;
+  dashboard|workbench|settings|explorer|console|wizard|launcher|canvas|minimal) src="$here/templates/$template.tsx" ;;
   *) echo "error: unknown template '$template'" >&2; exit 1 ;;
 esac
 if [[ "$template" == "minimal" ]]; then
@@ -381,7 +381,7 @@ if (source.includes("<AppLogo")) {
   source = source.replace(/^import /m, 'import { AppLogo } from "./AppLogo";\nimport ');
 }
 if (template === "settings-deep") source = source.replace("deep = false", "deep = true");
-source = source.replace('const APP_NAME = "My Launcher";', `const APP_NAME = ${JSON.stringify(display)};`);
+source = source.replace(/const APP_NAME = "My (?:Launcher|Canvas)";/, `const APP_NAME = ${JSON.stringify(display)};`);
 writeFileSync(path, source);
 JS
 
@@ -523,7 +523,7 @@ cat > "$dir/src-tauri/tauri.conf.json" <<JSON
     "windows": [{ "label": "main", $window_base, "titleBarStyle": "Overlay", "hiddenTitle": true }],
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'",
-      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:1420 http://localhost:1420 ipc: http://ipc.localhost asset: http://asset.localhost"
+      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:$port http://localhost:$port ipc: http://ipc.localhost asset: http://asset.localhost"
     }
   },
   "bundle": { "active": true, "targets": "all", "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"] }

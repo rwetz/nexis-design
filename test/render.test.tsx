@@ -9,6 +9,7 @@ import { Button, Icon, IconWeightProvider, SidebarNav, ThemeProvider, TooltipPro
 import Console from "../templates/console";
 import Dashboard from "../templates/dashboard";
 import Explorer from "../templates/explorer";
+import Canvas from "../templates/canvas";
 import Launcher from "../templates/launcher";
 import Minimal from "../templates/minimal";
 import Settings from "../templates/settings";
@@ -35,6 +36,7 @@ describe("templates mount", () => {
     ["console", Console],
     ["wizard", Wizard],
     ["launcher", Launcher],
+    ["canvas", Canvas],
     ["minimal", Minimal],
   ] as const)("%s", (_name, C) => {
     const { container, unmount } = mount(C);
