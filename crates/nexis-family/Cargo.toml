@@ -2,6 +2,8 @@
 name = "nexis-family"
 version = "0.1.0"
 edition = "2021"
+license = "Apache-2.0"
+publish = false
 description = "What Nexis apps share on one machine: the look Hub publishes, and each app's recent work."
 
 [features]
